@@ -1,0 +1,247 @@
+---
+title: "Especificación y estimación del modelo de regresión lineal"
+output: learnr::tutorial
+runtime: shiny_prerendered
+description: "Román Salmerón Gómez"
+---
+
+```{r setup, include=FALSE}
+library(learnr)
+knitr::opts_chunk$set(echo = FALSE)
+```
+
+## Parte 1: pruebas tipo test
+
+*Sólo hay una opción corrrecta en cada una de las siguientes preguntas. Para reiniciar la prueba pulse sobre __Star Over__.*
+
+*Os recomendamos que investiguéis aquellos comandos que no conozcáis usando la ayuda de **R**. Por ejemplo: help(lm).*
+
+### Ejercicio 1: especificación del modelo de regresión lineal 
+
+```{r ejer-1}
+quiz(
+  question("En un modelo de regresión lineal múltiple con 4 variables independientes:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("se verifica que puede ser expresado como Y = a + bM + cZ + dV + u.", correct = TRUE),
+           answer("se verifica que puede ser expresado como Y = a + bM + cZ + dV + eW + u.", correct = FALSE),
+           answer("se verifica que puede ser expresado como Y = bM + cZ + dV + eW.", correct = FALSE),
+           answer("se verifica que puede ser expresado como Y = M + Z + V + W + u.", correct = FALSE)
+  ),
+  #
+  question("En el modelo de regresión lineal Y = a + bM + cZ + dV + eW + u donde todas las variables independientes son cuantitativas:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("El coeficiente 'b' se interpreta como la variación experimentada por Y cuando M aumenta una unidad y suponiendo que el resto de variables independientes permanece constante (_ceteris paribus_).", correct = TRUE),
+           answer("El coeficiente 'b' se interpreta como la variación experimentada por Y porque M aumenta una unidad y suponiendo que el resto de variables independientes permanece constante (opción de ChatGPT).", correct = FALSE),
+           answer("El coeficiente 'b' se interpreta como el incremento experimentado por Y cuando M aumenta una unidad y suponiendo que el resto de variables independientes permanece constante (_ceteris paribus_).", correct = FALSE),
+           answer("Ninguna de las opciones anteriores es correcta.", correct = FALSE)
+  ),
+  #
+  question("En un modelo de regresión lineal:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("Todas las demás opciones son corectas, luego hay que elegir esta.", correct = TRUE),
+           answer("el signo del coeficiente asociado a cada variable independiente indica si la relación de esta variable con la dependiente es directa o inversa.", correct = FALSE),
+           answer("la magnitud del coeficiente asociado a cada variable independiente cuantifica la relación de esta variable con la dependiente.", correct = FALSE),
+           answer("la relación entre dos variables es directa si cuando una aumenta la otra también lo hace.", correct = FALSE),
+           answer("la relación entre dos variables es inversa si cuando una aumenta la otra disminuye.", correct = FALSE)
+  ),
+  #
+  question("Consideremos el modelo Salario = a + b (Años de estudio) + c (Experiencia) + u:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("El signo del coeficiente 'c' establece cómo se relacionan el salario y la experiencia, de forma que si tiene signo positivo, se tiene que el salario aumenta cuando los años de estudio también lo hacen.", correct = TRUE),
+           answer("El signo del coeficiente 'b' establece cómo se relacionan el salario y los años de estudio, de forma que si tiene signo positivo, se tiene que el salario aumenta cuando los años de estudio disminuyen.", correct = FALSE),
+           answer("El signo del coeficiente 'c' establece cómo se relacionan el salario y la experiencia, de forma que si tiene signo negativo, se tiene que el salario aumenta cuando los años de estudio también lo hacen.", correct = FALSE),
+           answer("Si el signo del coeficiente 'a' es negativo, el salario disminuye cuando el término independiente aumenta.", correct = FALSE)
+  ),
+  #
+  question("Consideremos el modelo estimado Salario = 1.5 + 5 (Años de estudio) + 3 (Experiencia) + u, donde el salario está medido en miles de euros y los años de estudio y experiencia en años:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("Se verifica que por cada año de estudio más, el salario aumenta en 5.000 euros suponiendo que la experiencia no cambia.", correct = TRUE),
+           answer("Se verifica que cuando la experiencia aumenta un año, el salario aumenta en 3.000 euros.", correct = FALSE),
+           answer("Se verifica que cuando la experiencia aumenta un año, el salario aumenta en 3 euros suponiendo que los años de estudio permanecen constantes.", correct = FALSE),
+           answer("Se verifcia que el salario es de 1.500 euros cuando los años de estudio y experiencia permanecen constantes.", correct = FALSE)
+  ),
+  #
+  question("Consideremos el modelo estimado Salario = 0.5 - 0.05 (Años de estudio) + 3 (Experiencia) + u, donde el salario está medido en miles de euros y los años de estudio y experiencia en años. Indique la expresión incorrecta:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("Cuando la experiencia aumenta dos años, el salario aumenta en 3.000 euros, suponiendo que los años de estudio permanecen cosntantes.", correct = TRUE),
+           answer("Cuando los años de estudio y la experiencia es cero (no se ha estudiado y no se tiene experiencia), el salario es de 500 euros.", correct = FALSE),
+           answer("Cuando la experiencia aumenta un año y los años de estudio permanecen constantes, el salario aumenta en 3.000 euros.", correct = FALSE),
+           answer("Cuando los años de estudio aumentan en dos años y la experiencia permanece constante, el salario disminuye en 100 euros.", correct = FALSE)
+  ),
+  #
+  question("Dado el modelo de regresión lineal múltiple expresado matricialmente como Y = X*B + u:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("Todas las demás opciones son correctas, luego se ha de elegir esta opción.", correct = TRUE),
+           answer("Se verifica que Y es expresado linealmente como combinación lineal de las variables independientes recogidas en la matriz de diseño X.", correct = FALSE),
+           answer("La perturbación aleatoria, u, está centrada, es decir, su media (esperanza matemática) es igual a cero.", correct = FALSE),
+           answer("La perturbación aleatoria, u, es homocedástica, es decir, tiene varianza constante.", correct = FALSE),
+           answer("La perturbación aleatoria, u, es incorrelada, es decir, tiene covarianzas iguales a cero.", correct = FALSE),
+           answer("La perturbación aleatoria, u, tiene una matriz de varianzas-covarianzas diagonal con elementos en la diagonal principal constantes. Se dice entonces que la perturbación aleatoria es esférica.", correct = FALSE),
+           answer("La matriz de diseño X es no estocástica (no es aleatoria, es determinista) y tiene rango completo por columnas (es decir, existe la inversa de X'X).", correct = FALSE),
+           answer("Se verifica el principio de exogeneidad, es decir, las variables de la matriz de diseño X no están relacionadas con la perturbación aleatoria.", correct = FALSE)
+  ),
+  #
+  question("Dado un modelo de regresión lineal donde una variable independiente es cualitativa, indique la expresión incorrecta:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("Esta variable es tratada exactamente igual que cualquier variable cuantitativa, especialmente en cuanto a la interpretación de la magnitud de su coeficiente.", correct = TRUE),
+           answer("Se han de crear variables binarias a partir de sus categorías e incluirlas todas como independientes excepto una.", correct = FALSE),
+           answer("Los coeficientes asociados a las variables binarias creadas se interpretan como la variación experimentada en la variable dependiente cuando la variable dependiente pasa de ser cero a uno.", correct = FALSE)
+  ),
+  #
+  question("Consideremos el modelo estimado Salario = 0.75 + 0.5 (Años de estudio) + 1.2 (Experiencia) + 0.25 (Género) + u, donde se presupone que la peturbación aleatoria es esférica y, además de las variables anteriores, se tiene que género es una variable que es igual a 1 si la observación corresponde a un hombre y a 0 en caso contrario.", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("Las demás opciones son correctas (opción de GROK).", correct = TRUE),
+           answer("Se verifica que el salario de un individuo que no es un hombre, no ha estudiado y no tiene experiencia es de 750 euros.", correct = FALSE),
+           answer("Se verifica que el salario de un hombre es 250 euros superior a un individuo que no lo es, suponiendo que ambos tienen los mismos años de estudio y experiencia.", correct = FALSE),
+           answer("Un hombre que ha estudiado 10 años tiene un salario superior en 1200 euros al de otro hombre que ha estudiado 10 años y tiene un año menos de experiencia.", correct = FALSE)
+  ),
+  caption = ""
+)
+```
+
+### Ejercicio 2: estimación del modelo de regresión lineal
+
+
+```{r ejer-2}
+quiz(
+  question("El método de mínimos cuadrados (MCO):", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("Consiste en minimizar la suma de los errores al cuadrado, ya que así se asegura que los errores son los más pequeños posible.", correct = TRUE),
+           answer("Consiste en minimizar la suma del valor absoluto de los errores, ya que así se asegura que los errores son los más pequeños posible.", correct = FALSE),
+           answer("Consiste en minimizar la suma de los errores al cuadrado, ya que así se asegura que los errores son pequeños.", correct = FALSE),
+           answer("Consiste en minimizar la suma de los errores al cuadrado y asegura que la suma de los errores es distinta de cero.", correct = FALSE)
+  ),
+  #
+  question("Indica la expresión incorrecta:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("El método de MCO y el de máxima verosimilitud (MV) proporcionan estimadores distintos para los coeficientes de las variables independientes ya que uno mínimiza la suma de los residuos al cuadrado y el otro máximiza la función de verosimilitud.", correct = TRUE),
+           answer("Los errores obtenidos a partir del método de MCO suman cero.", correct = FALSE),
+           answer("Los errores no tienen relación lineal con las variables independientes.", correct = FALSE),
+           answer("La media de la variable dependiente y su estimación coincide.", correct = FALSE),
+           answer("El estimador de MCO se obtiene al resolver un sistema de ecuaciones llamado sistema de ecuaciones normales.", correct = FALSE),
+           answer("Que la suma de los errroes al cuadrado sea igual a su mínimo valor es equivalente a afirmar que todos los errores son iguales a cero.", correct = FALSE)
+  ),
+  #
+  question("El Teorema de Gauss-Markov:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("Garantiza que la varianza de los estimadores de los coeficientes de las variables independiente es mínima, es decir, lo más pequeña posible.", correct = TRUE),
+           answer("Garantiza que la varianza de los estimadores de los coeficientes de las variables independiente es pequeña.", correct = FALSE),
+           answer("Muestra que el estimador obtenido por MCO es insesgado y el obtenido por MV es sesgado.", correct = FALSE)
+  ),
+  #
+  question("Indique la expresión correcta:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("Estimar las cantidades desconocidas del modelo de regresión lineal implica estimar los coeficientes asociados a las variables independientes y la varianza de la perturbación aleatoria.", correct = TRUE),
+           answer("Un estimador insesgado de la varianza de la perturbación aleatoria es la varianza de los errores/residuos.", correct = FALSE),
+           answer("Para estimar la varianza de los estimadores de los coeficientes de las variables independientes no es necesario usar la estimación de la varianza de la perturbación aleatoria.", correct = FALSE)
+  ),
+  caption = ""
+)
+```
+
+
+
+## Parte 2: trabajamos con R
+
+*Para poder trabajar correctamente en los siguientes ejercicios, ha de asegurarse que están instalados los paquetes __carData__, __ggplot2__ y __Ecdat__.*
+
+*Para reiniciar la prueba pulse sobre __Star Over__.*
+
+*Os recomendamos que investiguéis aquellos comandos que no conozcáis usando la ayuda de **R**. Por ejemplo: help(abline).*
+
+### Ejercicio 3
+
+*En la base de datos __Salaries__ de la librería de R __carData__ tiene información sobre 6 variables, entre las que se encuentra el salario de nueve meses (denominada __salary__, medida en dólares) de 397 profesores universitarios, la disciplina (__discipline__, teórica=A o aplicada=B) a la que se dedican, su género (__sex__) o años de servicio (__yrs.service__). Para más detalles ejecutar help(Salaries).*
+
+*Teniendo en cuenta que la variable __disciplina__ se define para que sea igual a 1 cuando la disciplina es teórica y 0 cuando es aplicada, mientras que la variable __genero__ se define para que sea igual a 1 cuando el género es masculino y 0 cuando es femenino, escriba el código que permita obtener el ajuste por mínimos cuadrados ordinarios del modelo en el que el salario se analiza a partir del resto de variables. Interprete la estimación obtenida de los coeficientes de las variables independientes.*
+
+```{r ejer-3, exercise=TRUE, exercise.lines = 9}
+library(carData)
+attach(Salaries) 
+disciplina = ifelse(discipline=="A", 1, 0)
+genero = ifelse(sex=="Male", 1, 0)
+```
+
+```{r ejer-3-hint}
+library(carData)
+attach(Salaries) 
+disciplina = ifelse(discipline=="A", 1, 0)
+genero = ifelse(sex=="Male", 1, 0)
+modelo = lm(salary~disciplina+genero+yrs.service)
+summary(modelo) # los profesores sin experiencia y con disciplina práctica ganan 97.394'9 dolares a los 9 meses
+  # los profesores con disciplina teórica cobran 13.033'8 dolares menos a los 9 meses que los que se dedican a la disciplina práctica, suponiendo que el resto de variables permanecen constantes
+  # los profesores ganan 8.423'3 dolares más a los 9 meses que las profesoras suponiendo que el resto de variables permanecen constantes
+  # cuando los años de servicio aumentan un año, el salario a los 9 meses lo hacen en 832'2 dolares, suponiendo que el resto de variables permanecen constantes
+```
+
+*Represente los residuos/errores del modelo. ¿Suman exactamente cero?*
+
+```{r ejer-3-bis, exercise=TRUE, exercise.lines = 6}
+
+```
+
+```{r ejer-3-bis-hint}
+errores = modelo$residuals
+plot(errores, col="red", lwd=2, xlab="Observación", ylab="Errores")
+abline(h=0, col="black")
+mean(errores) # no sale un cero exacto (como era de esperar), pero se puede considerar el resultado prácticamente cero 
+```
+
+### Ejercicio 4
+
+*En la base de datos __economics__ de la librería de R __ggplot2__ tiene información sobre 6 variables, entre las que se encuentra el número de desempleados (denominada __unemploy__, medida en miles) en 574 fechas distintas, la duración media del desempleo (denominada __uempmed__, medida en semanas), el total de la población (__pop__, medida también en miles) y el gasto en consumo personal (denominada __pce__, medida en millones de dólares). Para más detalles ejecutar help(economics).*
+
+*Escriba el código que permita calcular la estimación de las cantidades constantes del modelo que tiene como variable dependiente al gasto de consumo personal y como independiente al resto de variables mencionadas. Interprete los resultados obtenidos para las variables del desempleo y duración media del desempleo. ¿Tienen sentido los resultados obtenidos?*
+
+```{r ejer-4, exercise=TRUE, exercise.lines = 9}
+library(ggplot2)
+attach(economics) 
+```
+
+```{r ejer-4-hint}
+library(ggplot2)
+attach(economics)  
+modelo = lm(pce~unemploy+uempmed+pop)
+summary(modelo) # cuando la duración media del desempleo aumenta una semana, el gasto en consumo personal aumenta en 20.160 dólares (¿las personas tienen más tiempo para gastar el dinero que tienen?)
+  # cuando el el número de desempleados aumenta en 1.000 personas, el gasto en consumo personal disminuye en 249.600 dólares
+  # además de los coeficientes de las variables independientes, hay otra cantidad constante en el modelo que es la varianza de la perturbación aleatoria, en este caso su estimación es 418'8^2
+```
+
+*¿Cómo especificaría el mismo modelo pero sin término independiente? ¿Observa algún cambio significativo?*
+
+```{r ejer-4-bis, exercise=TRUE, exercise.lines = 4}
+
+```
+
+```{r ejer-4-bis-hint}
+modelo = lm(pce~unemploy+uempmed+pop+0)
+summary(modelo) # la estimación de los coeficientes no cambia en cuanto al signo estimado pero sí en su magnitud especialmente en las dos coeficientes interpretados anteriormente
+```
+
+
+### Ejercicio 5
+
+*En la base de datos __Housing__ de la librería de R __Ecdat__ tiene información, entre otras variables, sobre el precio de cada vivienda (denominada __price__, medida en dólares), el tamaño del terreno de la vivienda (denominada __lotsize__, medida en pies cuadrados), el número de dormitorios (denominada __bedrooms__) y si la vivienda tiene instalación de aire acondicionado (denominada __airco__). Para más detalles ejecutar help(Housing).*
+
+*Escriba el código que permita calcular la estimación por MCO del modelo que analiza el precio de la vivienda a partir de las restantes variables mencionadas. Interprete las estimaciones obtenidas. ¿Tiene sentido la interpretación del término independiente?*
+
+```{r ejer-5, exercise=TRUE, exercise.lines = 9}
+library(Ecdat)
+attach(Housing) 
+```
+
+```{r ejer-5-hint}
+library(Ecdat)
+attach(Housing) 
+modelo = lm(price~lotsize+bedrooms+airco)   # especial atención a cómo se ha introducido la variable 'airco'
+summary(modelo) # una vivienda con 0 pies cuadrados, sin cuartos de baño ni aire acondicionado tiene un precio de 8.344 dólares
+  # cuando el terreno aumenta sus dimensiones en un pie cuadrado y el resto de variables permanecen constantes (es decir, se tiene el mismo número de cuartos de baño y las mismas condiciones de aire acondicionado (se tiene o no se tiene)), el precio de la vivienda aumenta en 5'26 dólares
+  # por cada cuarto de baño que aumenta la vivienda su precio aumenta en 9.071 dólares, suponiendo que el resto de variables permanecen constantes (es decir, se están comparando viviendas con el mismo tamaño de superficie y mismas condiciones de aire acondicionado, la única diferencia reside en el número de cuartos de baño)
+  # si la vivienda tiene aire acondicionado centralizado tiene un precio superior en 18.260 dolares a otra que no lo tiene, suponiendo que el resto de variables permanecen constantes (es decir, se estan comparando viviendas con la misma superficie de terreno, mismo número de cuartos de baño y la única diferencia está en tener o no aire acondicionado centralizado)
+```
+
+*Represente de forma conjunta los valores observados de la variable dependiente y los estimados. ¿Hay mucha diferencia?*
+
+```{r ejer-5-bis, exercise=TRUE, exercise.lines = 12}
+
+```
+
+```{r ejer-5-bis-hint}
+estimaciones = modelo$fitted.values
+plot(price, col="blue", lwd=2, xlab="Observación", ylab="Precio de la vivienda")
+points(estimaciones, pch = 19, col = "red")
+
+errores = modelo$residuals
+plot(errores, col="red", lwd=2, xlab="Observación", ylab="Errores")
+abline(h=0, col="black")
+
+mean(abs(errores)) # el valor absoluto evita que se compensen los errores, el error absoluto medio (estamos calculando la media) es de 14.346'77 dólares
+mean((errores)^2) # otra opción para evitar la compesación de signo, es elevar al cuadrado
+```

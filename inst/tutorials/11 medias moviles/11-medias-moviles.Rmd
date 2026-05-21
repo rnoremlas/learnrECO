@@ -1,0 +1,865 @@
+---
+title: "Modelos de medias móviles"
+output: learnr::tutorial
+runtime: shiny_prerendered
+description: "Alessio Gaggero, Román Salmerón Gómez, Tere García Muñoz"
+---
+
+```{r setup, include=FALSE}
+library(learnr)
+knitr::opts_chunk$set(echo = FALSE)
+```
+
+## Parte 1: pruebas tipo test
+
+*Sólo hay una opción correcta en cada una de las siguientes preguntas. Para reiniciar la prueba pulse sobre __Start Over__.*
+
+*Os recomendamos que investiguéis aquellos comandos que no conozcáis usando la ayuda de **R**. Por ejemplo: help(arima.sim).*
+
+### Ejercicio 1: definición y estacionariedad del proceso MA
+
+```{r ejer-1}
+quiz(
+  question("La expresión genérica de un proceso de medias móviles de orden $q$, $MA(q)$, es $Y_t = \\delta + \\varepsilon_t + \\theta_1 \\varepsilon_{t-1} + \\theta_2 \\varepsilon_{t-2} + \\cdots + \\theta_q \\varepsilon_{t-q}$. Indique la afirmación correcta:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("La media del proceso es igual a la constante $\\delta$ para cualquier orden $q$.", correct = TRUE),
+           answer("La media del proceso depende de los parámetros de media móvil $\\theta_1, \\ldots, \\theta_q$.", correct = FALSE),
+           answer("La media del proceso depende de la varianza del ruido blanco $\\sigma_{\\varepsilon}^{2}$.", correct = FALSE),
+           answer("La media del proceso es siempre igual a cero.", correct = FALSE)
+  ),
+  #
+  question("Un proceso $MA(q)$:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("Es siempre estacionario, independientemente de los valores de los parámetros $\\theta_1, \\ldots, \\theta_q$.", correct = TRUE),
+           answer("Es estacionario sólo si las raíces del polinomio característico de medias móviles son mayores que uno en módulo.", correct = FALSE),
+           answer("Es estacionario sólo si $|\\theta_i| < 1$ para todo $i$.", correct = FALSE),
+           answer("Requiere las mismas condiciones de estacionariedad que un proceso $AR(q)$.", correct = FALSE)
+  ),
+  #
+  question("La varianza de un proceso $MA(1)$, $Y_t = \\delta + \\varepsilon_t + \\theta \\varepsilon_{t-1}$, es:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("$\\gamma_0 = (1 + \\theta^2) \\sigma_{\\varepsilon}^{2}$.", correct = TRUE),
+           answer("$\\gamma_0 = \\theta^2 \\sigma_{\\varepsilon}^{2}$.", correct = FALSE),
+           answer("$\\gamma_0 = \\sigma_{\\varepsilon}^{2} / (1 - \\theta^2)$.", correct = FALSE),
+           answer("$\\gamma_0 = (1 - \\theta^2) \\sigma_{\\varepsilon}^{2}$.", correct = FALSE)
+  ),
+  #
+  question("La varianza de un proceso $MA(2)$, $Y_t = \\delta + \\varepsilon_t + \\theta_1 \\varepsilon_{t-1} + \\theta_2 \\varepsilon_{t-2}$, es:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("$\\gamma_0 = (1 + \\theta_1^2 + \\theta_2^2) \\sigma_{\\varepsilon}^{2}$.", correct = TRUE),
+           answer("$\\gamma_0 = (1 + \\theta_1 + \\theta_2)^2 \\sigma_{\\varepsilon}^{2}$.", correct = FALSE),
+           answer("$\\gamma_0 = (\\theta_1^2 + \\theta_2^2) \\sigma_{\\varepsilon}^{2}$.", correct = FALSE),
+           answer("$\\gamma_0 = \\sigma_{\\varepsilon}^{2} / (1 - \\theta_1^2 - \\theta_2^2)$.", correct = FALSE)
+  ),
+  caption = ""
+)
+```
+
+### Ejercicio 2: invertibilidad y funciones de autocorrelación
+
+```{r ejer-2}
+quiz(
+  question("Un proceso $MA(q)$ es invertible si:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("Las $q$ raíces del polinomio característico de medias móviles $1 + \\theta_1 B + \\cdots + \\theta_q B^q$ son, en módulo, mayores que uno.", correct = TRUE),
+           answer("Los parámetros $\\theta_1, \\ldots, \\theta_q$ son todos menores que uno en valor absoluto.", correct = FALSE),
+           answer("Las raíces del polinomio característico son menores que uno en módulo.", correct = FALSE),
+           answer("La varianza del proceso es finita.", correct = FALSE)
+  ),
+  #
+  question("¿Qué significa que un proceso $MA(q)$ sea invertible?", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("Que se puede representar como un proceso autorregresivo de orden infinito convergente, $AR(\\infty)$.", correct = TRUE),
+           answer("Que el proceso es estacionario.", correct = FALSE),
+           answer("Que la función de autocorrelación simple se anula a partir del retardo $q$.", correct = FALSE),
+           answer("Que se puede representar como un proceso $MA$ de orden inferior.", correct = FALSE)
+  ),
+  #
+  question("La función de autocorrelación simple (FAC) de un proceso $MA(1)$ invertible:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("Tiene un único coeficiente no nulo en el retardo 1 y es cero para retardos $k \\geq 2$.", correct = TRUE),
+           answer("Decrece de forma exponencial hacia cero.", correct = FALSE),
+           answer("Se anula para retardos superiores a 2.", correct = FALSE),
+           answer("Tiene infinitos coeficientes distintos de cero que decrecen hacia cero.", correct = FALSE)
+  ),
+  #
+  question("La función de autocorrelación parcial (FACP) de un proceso $MA(1)$ invertible:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("Tiene infinitos coeficientes distintos de cero que decrecen exponencialmente hacia cero.", correct = TRUE),
+           answer("Se anula para retardos superiores a 1.", correct = FALSE),
+           answer("Tiene un único coeficiente no nulo.", correct = FALSE),
+           answer("Es siempre igual a cero para todo retardo.", correct = FALSE)
+  ),
+  caption = ""
+)
+```
+
+### Ejercicio 3: identificación de modelos AR, MA y ARMA
+
+```{r ejer-3}
+quiz(
+  question("Indique cuál de las siguientes combinaciones de comportamiento de la FAC y FACP corresponde a un proceso $MA(q)$:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("La FAC se anula para retardos superiores a $q$ y la FACP decrece exponencialmente y/o con oscilaciones sinusoidales amortiguadas.", correct = TRUE),
+           answer("La FAC decrece exponencialmente y la FACP se anula para retardos superiores a $q$.", correct = FALSE),
+           answer("Tanto la FAC como la FACP decrecen exponencialmente.", correct = FALSE),
+           answer("Tanto la FAC como la FACP se anulan a partir de cierto retardo.", correct = FALSE)
+  ),
+  #
+  question("Un proceso $ARMA(p,q)$ es estacionario si y sólo si:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("El módulo de cada una de las raíces del polinomio autorregresivo es superior a uno.", correct = TRUE),
+           answer("El módulo de cada una de las raíces del polinomio de medias móviles es superior a uno.", correct = FALSE),
+           answer("Los módulos de las raíces de ambos polinomios (autorregresivo y de medias móviles) son superiores a uno.", correct = FALSE),
+           answer("La suma de todos los coeficientes autorregresivos y de medias móviles es menor que uno en valor absoluto.", correct = FALSE)
+  ),
+  #
+  question("En un proceso $ARMA(p,q)$:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("Los primeros $q$ coeficientes de la FAC están dados por la parte MA y a partir del retardo $q$ se produce un decrecimiento dado por la estructura AR.", correct = TRUE),
+           answer("La FAC se anula para retardos superiores a $q$ y la FACP se anula para retardos superiores a $p$.", correct = FALSE),
+           answer("La FAC siempre decrece de forma exponencial sin importar los valores de $p$ y $q$.", correct = FALSE),
+           answer("La FACP se anula para retardos superiores a $q$ y la FAC para retardos superiores a $p$.", correct = FALSE)
+  ),
+  #
+  question("Si al analizar los correlogramas muestrales de una serie temporal se observa que la FAC muestral se corta tras el segundo retardo y la FACP muestral decrece, ¿qué modelo sería el más adecuado?", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("$MA(2)$.", correct = TRUE),
+           answer("$AR(2)$.", correct = FALSE),
+           answer("$ARMA(2,2)$.", correct = FALSE),
+           answer("$MA(1)$.", correct = FALSE)
+  ),
+  caption = ""
+)
+```
+
+### Ejercicio 4: interpretación de coeficientes MA
+
+```{r ejer-4}
+quiz(
+  question("En un proceso $MA(1)$, $Y_t = \\delta + \\varepsilon_t + \\theta \\varepsilon_{t-1}$, la autocovarianza de primer orden es $\\gamma_1 = \\theta \\sigma_{\\varepsilon}^{2}$. ¿Qué se puede afirmar?", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("Si $\\theta > 0$, observaciones consecutivas están positivamente correlacionadas; si $\\theta < 0$, están negativamente correlacionadas.", correct = TRUE),
+           answer("El signo de $\\theta$ no tiene ninguna influencia en la correlación entre observaciones consecutivas.", correct = FALSE),
+           answer("Si $\\theta > 0$, las observaciones están negativamente correlacionadas.", correct = FALSE),
+           answer("La autocovarianza de primer orden siempre es positiva.", correct = FALSE)
+  ),
+  #
+  question("Para un proceso $MA(1)$ con $\\theta = 0.8$ y $\\sigma_{\\varepsilon}^{2} = 1$, la autocorrelación de orden 1 vale:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("$\\rho_1 = 0.8 / (1 + 0.64) = 0.4878$.", correct = TRUE),
+           answer("$\\rho_1 = 0.8$.", correct = FALSE),
+           answer("$\\rho_1 = 0.64$.", correct = FALSE),
+           answer("$\\rho_1 = 0.8 / (1 - 0.64) = 2.222$.", correct = FALSE)
+  ),
+  #
+  question("En un proceso $MA(1)$, $Y_t = \\delta + \\varepsilon_t + \\theta \\varepsilon_{t-1}$, el valor máximo que puede alcanzar $|\\rho_1|$ es:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("$0.5$, que se alcanza cuando $\\theta = \\pm 1$.", correct = TRUE),
+           answer("$1$, cuando $\\theta$ es muy grande.", correct = FALSE),
+           answer("No tiene límite, puede ser cualquier valor.", correct = FALSE),
+           answer("$0.8$, cuando $\\theta = 0.8$.", correct = FALSE)
+  ),
+  #
+  question("Dado un proceso $MA(2)$ con $\\theta_1 = 0.9$ y $\\theta_2 = -0.3$, la autocovarianza de orden 2 es $\\gamma_2 = \\theta_2 \\sigma_{\\varepsilon}^{2}$. Esto significa que:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("La observación $Y_t$ está negativamente correlacionada con $Y_{t-2}$, ya que $\\theta_2 < 0$.", correct = TRUE),
+           answer("La observación $Y_t$ está positivamente correlacionada con $Y_{t-2}$.", correct = FALSE),
+           answer("No existe correlación entre $Y_t$ e $Y_{t-2}$.", correct = FALSE),
+           answer("La covarianza de orden 2 siempre depende de $\\theta_1$.", correct = FALSE)
+  ),
+  caption = ""
+)
+```
+
+
+### Ejercicio 5: interpretación de la representación $AR(\infty)$
+
+```{r ejer-5}
+quiz(
+  question("Dado el proceso $Y_t = (1 - 0.3 \\cdot B) \\varepsilon_t$, su representación $AR(\\infty)$ es:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("$Y_t = 0.3 Y_{t-1} + 0.3^2 Y_{t-2} + 0.3^3 Y_{t-3} + \\cdots + \\varepsilon_t$, es decir, los coeficientes $\\varphi_k = 0.3^k$ decrecen.", correct = TRUE),
+           answer("$Y_t = -0.3 Y_{t-1} + \\varepsilon_t$, un AR(1) finito.", correct = FALSE),
+           answer("$Y_t = 0.3 Y_{t-1} + \\varepsilon_t$.", correct = FALSE),
+           answer("No se puede obtener la representación $AR(\\infty)$ porque el proceso no es invertible.", correct = FALSE)
+  ),
+  #
+  question("Dado el proceso $MA(1)$, $Y_t = (1 - 2 \\cdot B) \\varepsilon_t$, ¿es posible obtener su representación $AR(\\infty)$?", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("No, porque la raíz de $1 - 2B = 0$ es $B = 0.5$, cuyo módulo es menor que uno, y el proceso no es invertible.", correct = TRUE),
+           answer("Sí, porque todo proceso $MA$ es invertible.", correct = FALSE),
+           answer("Sí, porque $|-2| > 1$.", correct = FALSE),
+           answer("No, porque el proceso no es estacionario.", correct = FALSE)
+  ),
+  #
+  question("¿Qué ocurre con la influencia de los retardos en la representación $AR(\\infty)$ de un proceso $MA(1)$ invertible?", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("La influencia se disipa con el tiempo, ya que los coeficientes de la representación $AR(\\infty)$ decrecen conforme aumenta el retardo.", correct = TRUE),
+           answer("La influencia es constante para todos los retardos.", correct = FALSE),
+           answer("La influencia aumenta con el retardo.", correct = FALSE),
+           answer("Sólo el primer retardo tiene influencia.", correct = FALSE)
+  ),
+  #
+  question("Un proceso $MA(1)$ con $\\theta = -0.3$ es invertible. Su primer coeficiente de autocorrelación parcial $\\rho_1^p$ vale:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("$\\rho_1^p = \\rho_1 = \\frac{-0.3}{1+0.09} = -0.2752$.", correct = TRUE),
+           answer("$\\rho_1^p = -0.3$.", correct = FALSE),
+           answer("$\\rho_1^p = 0$.", correct = FALSE),
+           answer("$\\rho_1^p = 0.3 / (1 - 0.09) = 0.3297$.", correct = FALSE)
+  ),
+  caption = ""
+)
+```
+
+
+### Ejercicio 6: identificación a partir de los correlogramas (FAC y FACP)
+
+*En las siguientes preguntas se presentan descripciones de correlogramas (FAC y FACP) que podrían observarse en la práctica. A partir de la tabla resumen de comportamientos teóricos, identifique el modelo más adecuado.*
+
+```{r ejer-6}
+quiz(
+  question("Se observa que la FAC muestral tiene coeficientes significativos en los retardos 1 y 2, y es prácticamente nula a partir del retardo 3. La FACP muestral decrece de forma gradual. ¿Qué modelo se debería considerar?", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("$MA(2)$: la FAC se corta tras el retardo 2 (parte MA) y la FACP decrece (comportamiento típico de un MA).", correct = TRUE),
+           answer("$AR(2)$: la FACP se corta tras el retardo 2.", correct = FALSE),
+           answer("$ARMA(1,1)$: ambas funciones decrecen.", correct = FALSE),
+           answer("$AR(1)$: la FAC decrece.", correct = FALSE)
+  ),
+  #
+  question("Se observa que la FAC muestral decrece rápidamente hacia cero y la FACP muestral tiene un único coeficiente significativo en el retardo 1, siendo prácticamente nula a partir del retardo 2. ¿Qué modelo es el más adecuado?", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("$AR(1)$: la FAC decrece (parte AR) y la FACP se corta tras el retardo 1.", correct = TRUE),
+           answer("$MA(1)$: la FAC se corta tras el retardo 1.", correct = FALSE),
+           answer("$ARMA(1,1)$: ambas funciones decrecen.", correct = FALSE),
+           answer("$MA(2)$: la FAC se corta tras el retardo 2.", correct = FALSE)
+  ),
+  #
+  question("Se observa que la FAC muestral tiene un único coeficiente significativo (negativo) en el retardo 1 y es nula a partir del retardo 2. La FACP muestral decrece de forma oscilatoria. ¿Qué modelo se debería considerar?", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("$MA(1)$ con $\\theta < 0$: la FAC se corta tras el retardo 1 con coeficiente negativo y la FACP decrece de forma oscilatoria (típico cuando $\\theta < 0$).", correct = TRUE),
+           answer("$AR(1)$ con $\\phi < 0$: la FAC alterna signos.", correct = FALSE),
+           answer("$ARMA(1,1)$: ambas funciones decrecen.", correct = FALSE),
+           answer("$MA(2)$: la FAC se corta tras el retardo 2.", correct = FALSE)
+  ),
+  #
+  question("Se observa que tanto la FAC muestral como la FACP muestral parecen decrecer de forma gradual sin cortarse claramente en ningún retardo. ¿Qué tipo de modelo se debería considerar?", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("$ARMA(p,q)$: cuando ambas funciones decrecen sin cortarse, se trata de un modelo mixto.", correct = TRUE),
+           answer("$AR(p)$: la FAC decrece.", correct = FALSE),
+           answer("$MA(q)$: la FACP decrece.", correct = FALSE),
+           answer("No se puede identificar ningún modelo con estos correlogramas.", correct = FALSE)
+  ),
+  caption = ""
+)
+```
+
+### Ejercicio 7: análisis gráfico de la FAC
+
+*Se simula un proceso y se muestra su FAC. Identifique el modelo que ha podido generar la serie.*
+
+```{r ejer-7-setup}
+set.seed(123)
+serie_ma1 = arima.sim(model = list(ma = c(0.7)), n = 500)
+serie_ar1 = arima.sim(model = list(ar = c(0.8)), n = 500)
+serie_ma2 = arima.sim(model = list(ma = c(-0.5, 0.3)), n = 500)
+```
+
+```{r ejer-7, exercise=TRUE, exercise.lines = 5, exercise.setup = "ejer-7-setup"}
+# Se ha simulado una serie temporal almacenada en 'serie_ma1'.
+# Represente la FAC y la FACP e identifique el modelo.
+acf(serie_ma1, main = "FAC de la serie")
+pacf(serie_ma1, main = "FACP de la serie")
+```
+
+```{r ejer-7-hint}
+# Se ha simulado una serie temporal almacenada en 'serie_ma1'.
+# Represente la FAC y la FACP e identifique el modelo.
+acf(serie_ma1, main = "FAC de la serie")
+pacf(serie_ma1, main = "FACP de la serie")
+
+# Observamos que la FAC se corta tras el retardo 1 (un solo coeficiente significativo)
+# y la FACP decrece de forma gradual.
+# Conclusión: se trata de un proceso MA(1).
+# De hecho, la serie fue simulada como MA(1) con theta = 0.7.
+```
+
+### Ejercicio 8: análisis gráfico comparativo
+
+*Se simulan varias series temporales. Represente la FAC y la FACP de cada una e identifique a qué modelo corresponden.*
+
+```{r ejer-8-setup}
+set.seed(42)
+serie_A = arima.sim(model = list(ar = c(0.8)), n = 500)
+serie_B = arima.sim(model = list(ma = c(-0.5, 0.3)), n = 500)
+serie_C = arima.sim(model = list(ar = c(0.5), ma = c(0.4)), n = 500)
+```
+
+```{r ejer-8, exercise=TRUE, exercise.lines = 12, exercise.setup = "ejer-8-setup"}
+# Se han simulado tres series: serie_A, serie_B y serie_C.
+# Represente los correlogramas de cada una e identifique el modelo.
+par(mfrow = c(3, 2))
+acf(serie_A, main = "FAC - Serie A")
+pacf(serie_A, main = "FACP - Serie A")
+acf(serie_B, main = "FAC - Serie B")
+pacf(serie_B, main = "FACP - Serie B")
+acf(serie_C, main = "FAC - Serie C")
+pacf(serie_C, main = "FACP - Serie C")
+```
+
+```{r ejer-8-hint}
+par(mfrow = c(3, 2))
+acf(serie_A, main = "FAC - Serie A")
+pacf(serie_A, main = "FACP - Serie A")
+acf(serie_B, main = "FAC - Serie B")
+pacf(serie_B, main = "FACP - Serie B")
+acf(serie_C, main = "FAC - Serie C")
+pacf(serie_C, main = "FACP - Serie C")
+
+# Serie A: la FAC decrece exponencialmente, la FACP se corta tras el retardo 1
+#   => AR(1) (simulado con phi = 0.8)
+
+# Serie B: la FAC se corta tras el retardo 2, la FACP decrece
+#   => MA(2) (simulado con theta1 = -0.5, theta2 = 0.3)
+
+# Serie C: ambas funciones parecen decrecer sin cortarse claramente
+#   => ARMA(1,1) (simulado con phi = 0.5, theta = 0.4)
+```
+
+
+## Parte 2: ejercicios con cálculos
+
+*Para reiniciar la prueba pulse sobre __Start Over__.*
+
+### Ejercicio 9: proceso MA(1) -- I
+
+*Dado el proceso $Y_{t} = 3 + \varepsilon_{t} + 0.5 \cdot \varepsilon_{t-1}$, donde $\varepsilon_{t}$ es ruido blanco con $\sigma_{\varepsilon}^{2} = 2$, se pide:*
+
+*a) Comprobar si el proceso es invertible.*
+
+*b) Calcular la media del proceso.*
+
+*c) Calcular la varianza y la covarianza de orden 1.*
+
+*d) Obtener la función de autocorrelación simple para $k = 1, 2, 3$.*
+
+*e) Calcular los dos primeros coeficientes de la FACP.*
+
+```{r ejer-9, exercise=TRUE, exercise.lines = 15}
+# Parámetros del proceso MA(1): Y_t = 3 + eps_t + 0.5 * eps_{t-1}
+delta = 3
+theta = 0.5
+sigma2 = 2
+
+```
+
+```{r ejer-9-hint}
+# Parámetros del proceso MA(1): Y_t = 3 + eps_t + 0.5 * eps_{t-1}
+delta = 3
+theta = 0.5
+sigma2 = 2
+
+# a) Invertibilidad: la raíz de 1 + theta*B = 0 es B = -1/theta
+B = -1/theta
+B  # B = -2, como |B| = 2 > 1, el proceso es invertible
+
+# b) Media
+mu = delta
+mu  # E[Y_t] = 3
+
+# c) Varianza y covarianza de orden 1
+gamma0 = (1 + theta^2) * sigma2
+gamma0  # gamma_0 = (1 + 0.25) * 2 = 2.5
+
+gamma1 = theta * sigma2
+gamma1  # gamma_1 = 0.5 * 2 = 1
+
+# d) FAC para k = 1, 2, 3
+rho1 = theta / (1 + theta^2)
+rho1  # rho_1 = 0.5 / 1.25 = 0.4
+# rho_k = 0 para k >= 2 (propiedad fundamental del MA(1))
+
+# e) FACP: primeros dos coeficientes
+rho1_p = rho1  # rho_1^p = rho_1 = 0.4
+rho2_p = -rho1^2 / (1 - rho1^2)  # = -theta^2 / (1 + theta^2 + theta^4)
+rho1_p
+rho2_p  # rho_2^p = -0.16 / 0.84 = -0.1905
+```
+
+### Ejercicio 10: proceso MA(1) -- II
+
+*Dado el proceso $Y_{t} = -1.5 + \varepsilon_{t} - 0.3 \cdot \varepsilon_{t-1}$, donde $\varepsilon_{t}$ es ruido blanco con $\sigma_{\varepsilon}^{2} = 0.2$, se pide:*
+
+*a) Comprobar si el proceso es invertible.*
+
+*b) Calcular la media, varianza y covarianza de orden 1.*
+
+*c) Obtener la función de autocorrelación simple.*
+
+*d) Calcular los tres primeros coeficientes de la FACP.*
+
+```{r ejer-10, exercise=TRUE, exercise.lines = 15}
+# Parámetros del proceso MA(1): Y_t = -1.5 + eps_t - 0.3 * eps_{t-1}
+delta = -1.5
+theta = -0.3
+sigma2 = 0.2
+
+```
+
+```{r ejer-10-hint}
+# Parámetros del proceso MA(1): Y_t = -1.5 + eps_t - 0.3 * eps_{t-1}
+delta = -1.5
+theta = -0.3
+sigma2 = 0.2
+
+# a) Invertibilidad: Y_t = -1.5 + (1 - 0.3*B) * eps_t
+#    Raíz de 1 - 0.3*B = 0 => B = 1/0.3 = 3.333
+B = -1/theta
+abs(B)  # |B| = 3.333 > 1, el proceso es invertible
+
+# b) Media, varianza, covarianza de orden 1
+mu = delta
+mu  # E[Y_t] = -1.5
+
+gamma0 = (1 + theta^2) * sigma2
+gamma0  # = (1 + 0.09) * 0.2 = 0.218
+
+gamma1 = theta * sigma2
+gamma1  # = -0.3 * 0.2 = -0.06
+
+# c) FAC
+rho1 = theta / (1 + theta^2)
+rho1  # = -0.3 / 1.09 = -0.2752
+# rho_k = 0 para k >= 2
+
+# d) FACP: tres primeros coeficientes
+rho1_p = rho1
+rho1_p  # = -0.2752
+
+rho2_p = -rho1^2 / (1 - rho1^2)
+rho2_p  # = -0.0757 / 0.9243 = -0.08194
+
+# Para rho_3^p se usa la fórmula con determinantes:
+# rho_3^p = rho_1^3 / (1 - 2*rho_1^2)  (fórmula para MA(1))
+rho3_p = rho1^3 / (1 - 2*rho1^2)
+rho3_p  # = -0.0209 / 0.8485 = -0.0245
+
+# Se observa que la FACP decrece en estos primeros retardos
+```
+
+### Ejercicio 11: proceso MA(2) -- I
+
+*Dado el proceso $Y_{t} = 5 + \varepsilon_{t} - 0.8 \cdot \varepsilon_{t-1} + 0.25 \cdot \varepsilon_{t-2}$, donde $\varepsilon_{t}$ es ruido blanco con $\sigma_{\varepsilon}^{2} = 2$, se pide:*
+
+*a) Comprobar las condiciones de estacionariedad e invertibilidad.*
+
+*b) Calcular la media y la varianza del proceso.*
+
+*c) Obtener la FAC.*
+
+*d) Calcular los dos primeros coeficientes de la FACP.*
+
+*e) Hallar la representación $AR(\infty)$ del proceso.*
+
+```{r ejer-11, exercise=TRUE, exercise.lines = 20}
+# Parámetros del proceso MA(2): Y_t = 5 + eps_t - 0.8*eps_{t-1} + 0.25*eps_{t-2}
+delta = 5
+theta1 = -0.8
+theta2 = 0.25
+sigma2 = 2
+
+```
+
+```{r ejer-11-hint}
+# Parámetros del proceso MA(2): Y_t = 5 + eps_t - 0.8*eps_{t-1} + 0.25*eps_{t-2}
+delta = 5
+theta1 = -0.8
+theta2 = 0.25
+sigma2 = 2
+
+# a) Estacionariedad: todo proceso MA es siempre estacionario.
+#    Invertibilidad: raíces de 1 - 0.8*B + 0.25*B^2 = 0
+disc = theta1^2 - 4*theta2
+disc  # 0.64 - 1 = -0.36 < 0, raíces complejas
+# El módulo de las raíces complejas: |B| = sqrt(c/a) = sqrt(1/0.25)
+modulo_B = sqrt(1 / theta2)
+modulo_B  # = sqrt(4) = 2 > 1, el proceso es invertible
+
+# b) Media y varianza
+mu = delta
+mu  # E[Y_t] = 5
+
+gamma0 = (1 + theta1^2 + theta2^2) * sigma2
+gamma0  # = (1 + 0.64 + 0.0625) * 2 = 1.7025 * 2 = 3.405
+
+# c) FAC
+gamma1 = theta1 * (theta2 + 1) * sigma2
+gamma1  # = -0.8 * 1.25 * 2 = -2
+
+gamma2 = theta2 * sigma2
+gamma2  # = 0.25 * 2 = 0.5
+# gamma_k = 0 para k >= 3
+
+rho1 = gamma1 / gamma0
+rho2 = gamma2 / gamma0
+rho1  # = -2 / 3.405 = -0.5874
+rho2  # = 0.5 / 3.405 = 0.1468
+# rho_k = 0 para k >= 3
+
+# d) FACP: primeros dos coeficientes
+rho1_p = rho1
+rho1_p  # = -0.5874
+
+rho2_p = (rho2 - rho1^2) / (1 - rho1^2)
+rho2_p  # = (0.1468 - 0.3450) / (1 - 0.3450) = -0.3027
+
+# e) Representación AR(infinito):
+#    1 = (1 - 0.8*B + 0.25*B^2) * (1 + psi_1*B + psi_2*B^2 + ...)
+#    B^1: psi_1 - 0.8 = 0 => psi_1 = 0.8
+#    B^2: psi_2 - 0.8*psi_1 + 0.25 = 0 => psi_2 = 0.8*0.8 - 0.25 = 0.39
+#    B^3: psi_3 - 0.8*psi_2 + 0.25*psi_1 = 0 => psi_3 = 0.8*0.39 - 0.25*0.8 = 0.112
+phi = numeric(6)
+phi[1] = -theta1  # 0.8
+phi[2] = -theta1 * phi[1] - theta2  # 0.39
+for (k in 3:6) {
+  phi[k] = -theta1 * phi[k-1] - theta2 * phi[k-2]
+}
+phi  # Los coeficientes decrecen, confirmando la invertibilidad
+# Representación: (1 + 0.8B + 0.39B^2 + 0.112B^3 + ...)(Y_t - 5) = eps_t
+```
+
+### Ejercicio 12: proceso MA(2) -- II
+
+*Dado el proceso $Y_{t} = \varepsilon_{t} - 0.6 \cdot \varepsilon_{t-1} + 0.2 \cdot \varepsilon_{t-2}$, donde $\varepsilon_{t}$ es ruido blanco con $\sigma_{\varepsilon}^{2} = 1$, se pide:*
+
+*a) Comprobar si el proceso es invertible.*
+
+*b) Calcular la media y la varianza del proceso.*
+
+*c) Calcular las covarianzas de orden 1, 2 y 3.*
+
+*d) Obtener la función de autocorrelación simple para $k = 1, 2, 3$.*
+
+*e) Calcular los dos primeros coeficientes de la FACP.*
+
+```{r ejer-12, exercise=TRUE, exercise.lines = 15}
+# Parámetros del proceso MA(2): Y_t = eps_t - 0.6*eps_{t-1} + 0.2*eps_{t-2}
+theta1 = -0.6
+theta2 = 0.2
+sigma2 = 1
+
+```
+
+```{r ejer-12-hint}
+# Parámetros del proceso MA(2): Y_t = eps_t - 0.6*eps_{t-1} + 0.2*eps_{t-2}
+theta1 = -0.6
+theta2 = 0.2
+sigma2 = 1
+
+# a) Invertibilidad: raíces de 1 - 0.6*B + 0.2*B^2 = 0
+disc = theta1^2 - 4*theta2
+disc  # 0.36 - 0.8 = -0.44 < 0, raíces complejas
+modulo_B = sqrt(1 / theta2)
+modulo_B  # = sqrt(5) = 2.236 > 1, el proceso es invertible
+
+# b) Media y varianza
+mu = 0  # delta = 0
+gamma0 = (1 + theta1^2 + theta2^2) * sigma2
+gamma0  # = (1 + 0.36 + 0.04) * 1 = 1.4
+
+# c) Covarianzas
+gamma1 = theta1 * (theta2 + 1) * sigma2
+gamma1  # = -0.6 * 1.2 * 1 = -0.72
+
+gamma2 = theta2 * sigma2
+gamma2  # = 0.2 * 1 = 0.2
+
+# gamma_k = 0 para k >= 3
+
+# d) FAC
+rho1 = gamma1 / gamma0
+rho2 = gamma2 / gamma0
+rho1  # = -0.72 / 1.4 = -0.5143
+rho2  # = 0.2 / 1.4 = 0.1429
+# rho_k = 0 para k >= 3
+
+# e) FACP
+rho1_p = rho1
+rho1_p  # = -0.5143
+
+rho2_p = (rho2 - rho1^2) / (1 - rho1^2)
+rho2_p  # = (0.1429 - 0.2645) / (1 - 0.2645) = -0.1653
+```
+
+### Ejercicio 13: proceso ARMA(1,1) -- I
+
+*Considere el modelo $Y_t = 0.4 \cdot Y_{t-1} + \varepsilon_t + 0.8 \cdot \varepsilon_{t-1}$ donde $\varepsilon_t$ es ruido blanco con $\sigma_{\varepsilon}^{2} = 1$. Se pide:*
+
+*a) Comprobar las condiciones de estacionariedad e invertibilidad.*
+
+*b) Calcular la media y la varianza del proceso.*
+
+*c) Obtener los coeficientes de orden 1 y 2 de la FAC.*
+
+*d) Calcular los coeficientes de orden 1 y 2 de la FACP.*
+
+```{r ejer-13, exercise=TRUE, exercise.lines = 20}
+# Parámetros del proceso ARMA(1,1): Y_t = 0.4*Y_{t-1} + eps_t + 0.8*eps_{t-1}
+# Es decir: (1 - 0.4*B)*Y_t = (1 + 0.8*B)*eps_t
+phi = 0.4
+theta = 0.8
+sigma2 = 1
+
+```
+
+```{r ejer-13-hint}
+# Parámetros del proceso ARMA(1,1): Y_t = 0.4*Y_{t-1} + eps_t + 0.8*eps_{t-1}
+# Es decir: (1 - 0.4*B)*Y_t = (1 + 0.8*B)*eps_t
+phi = 0.4
+theta = 0.8
+sigma2 = 1
+
+# a) Estacionariedad: raíz del polinomio AR: 1 - 0.4*B = 0 => B = 1/0.4 = 2.5
+B_ar = 1 / phi
+abs(B_ar)  # |B| = 2.5 > 1, es estacionario
+
+# Invertibilidad: raíz del polinomio MA: 1 + 0.8*B = 0 => B = -1/0.8 = -1.25
+B_ma = -1 / theta
+abs(B_ma)  # |B| = 1.25 > 1, es invertible
+
+# b) Media: delta = 0, por tanto mu = delta / (1 - phi) = 0
+mu = 0
+
+# Varianza: gamma_0 = (1 + 2*phi*theta + theta^2) / (1 - phi^2) * sigma2
+gamma0 = (1 + 2*phi*theta + theta^2) / (1 - phi^2) * sigma2
+gamma0  # = (1 + 0.64 + 0.64) / (1 - 0.16) = 2.28 / 0.84 = 2.7143
+
+# c) FAC
+# Para ARMA(1,1), el proceso centrado es: Y_tilde_t = phi*Y_tilde_{t-1} + eps_t + theta*eps_{t-1}
+# gamma_1 = phi*gamma_0 + theta*sigma2 + phi*theta*sigma2 (usando la derivación del libro)
+# Alternativamente: gamma_1 = phi*gamma_0 + (theta + phi*theta^2 + phi^2*theta)...
+# Fórmula directa: gamma_1 = (phi + theta)(1 + phi*theta) / (1 - phi^2) * sigma2
+gamma1 = (phi + theta) * (1 + phi*theta) * sigma2 / (1 - phi^2)
+gamma1  # = (1.2) * (1.32) / (0.84) = 1.8857
+
+rho1 = gamma1 / gamma0
+rho1  # = 1.8857 / 2.7143 = 0.6947
+
+# Para k >= 2 en un ARMA(1,1): rho_k = phi * rho_{k-1}
+rho2 = phi * rho1
+rho2  # = 0.4 * 0.6947 = 0.2779
+
+# d) FACP
+rho1_p = rho1
+rho1_p  # = 0.6947
+
+rho2_p = (rho2 - rho1^2) / (1 - rho1^2)
+rho2_p  # = (0.2779 - 0.4826) / (1 - 0.4826) = -0.2047 / 0.5174 = -0.3957
+```
+
+### Ejercicio 14: proceso ARMA(1,1) -- II
+
+*Dado el proceso $(1 + 0.2 \cdot B) \cdot Y_{t} = (1 - 0.7 \cdot B) \cdot \varepsilon_{t}$, donde $\varepsilon_{t}$ es ruido blanco con $\sigma_{\varepsilon}^{2} = 0.1$, se pide contestar de forma razonada a las siguientes cuestiones:*
+
+*a) ¿Es el proceso estacionario e invertible?*
+
+*b) Calcular la media y la varianza del proceso.*
+
+*c) Calcular la función de autocorrelación simple para los retardos 1 y 2.*
+
+```{r ejer-14, exercise=TRUE, exercise.lines = 20}
+# Proceso: (1 + 0.2*B)*Y_t = (1 - 0.7*B)*eps_t
+# Equivalente a: Y_t = -0.2*Y_{t-1} + eps_t - 0.7*eps_{t-1}
+# Es decir: phi = -0.2, theta = -0.7
+phi = -0.2
+theta = -0.7
+sigma2 = 0.1
+
+```
+
+```{r ejer-14-hint}
+# Proceso: (1 + 0.2*B)*Y_t = (1 - 0.7*B)*eps_t
+# Equivalente a: Y_t = -0.2*Y_{t-1} + eps_t - 0.7*eps_{t-1}
+# phi_1 = -0.2 (coeficiente AR), theta_1 = -0.7 (coeficiente MA)
+phi = -0.2
+theta = -0.7
+sigma2 = 0.1
+
+# a) Estacionariedad: raíz del polinomio AR: 1 + 0.2*B = 0 => B = -1/0.2 = -5
+B_ar = -1 / (-phi)  # = 1/phi pero con signo correcto
+# Polinomio AR: 1 - (-0.2)*B = 1 + 0.2*B, raíz: B = -5
+abs(-5)  # |B| = 5 > 1, es estacionario
+
+# Invertibilidad: raíz del polinomio MA: 1 - 0.7*B = 0 => B = 1/0.7 = 1.4286
+B_ma = 1 / 0.7
+abs(B_ma)  # |B| = 1.4286 > 1, es invertible
+
+# b) Media: delta = 0, por tanto mu = 0
+mu = 0
+
+# Varianza ARMA(1,1): gamma_0 = (1 + 2*phi*theta + theta^2) / (1 - phi^2) * sigma2
+gamma0 = (1 + 2*phi*theta + theta^2) / (1 - phi^2) * sigma2
+gamma0  # = (1 + 0.28 + 0.49) / (1 - 0.04) * 0.1 = 1.77/0.96 * 0.1 = 0.184375
+
+# c) FAC
+# gamma_1 para ARMA(1,1):
+gamma1 = (phi + theta) * (1 + phi*theta) * sigma2 / (1 - phi^2)
+gamma1  # = (-0.2 + (-0.7)) * (1 + (-0.2)*(-0.7)) * 0.1 / (1 - 0.04)
+         # = (-0.9) * (1.14) * 0.1 / 0.96 = -0.1069
+
+rho1 = gamma1 / gamma0
+rho1  # = -0.1069 / 0.1844 = -0.5797
+
+# Para k >= 2: rho_k = phi * rho_{k-1}
+rho2 = phi * rho1
+rho2  # = -0.2 * (-0.5797) = 0.1159
+```
+
+### Ejercicio 15: proceso ARMA(1,2) -- I
+
+*Considere el modelo $(1 - 0.5 \cdot B) \cdot Y_t = 2 + (1 + 0.4 \cdot B - 0.3 \cdot B^2) \cdot \varepsilon_t$ donde $\varepsilon_t$ es ruido blanco con $\sigma_{\varepsilon}^{2} = 1$. Se pide:*
+
+*a) Comprobar las condiciones de estacionariedad e invertibilidad.*
+
+*b) Calcular la media del proceso.*
+
+*c) Calcular la varianza del proceso.*
+
+*d) Obtener los coeficientes de la FAC para $k = 1, 2, 3$.*
+
+```{r ejer-15, exercise=TRUE, exercise.lines = 25}
+# Proceso ARMA(1,2): (1 - 0.5*B)*Y_t = 2 + (1 + 0.4*B - 0.3*B^2)*eps_t
+# Y_t = 0.5*Y_{t-1} + delta_ajustado + eps_t + 0.4*eps_{t-1} - 0.3*eps_{t-2}
+phi = 0.5
+theta1 = 0.4
+theta2 = -0.3
+delta = 2
+sigma2 = 1
+
+```
+
+```{r ejer-15-hint}
+# Proceso ARMA(1,2): (1 - 0.5*B)*Y_t = 2 + (1 + 0.4*B - 0.3*B^2)*eps_t
+phi = 0.5
+theta1 = 0.4
+theta2 = -0.3
+delta = 2
+sigma2 = 1
+
+# a) Estacionariedad: raíz del polinomio AR: 1 - 0.5*B = 0 => B = 2
+B_ar = 1 / phi
+abs(B_ar)  # |B| = 2 > 1, es estacionario
+
+# Invertibilidad: raíces del polinomio MA: 1 + 0.4*B - 0.3*B^2 = 0
+# Usando la fórmula cuadrática: -0.3*B^2 + 0.4*B + 1 = 0
+a = -theta2  # 0.3
+b = theta1   # 0.4
+c_val = 1
+disc = b^2 + 4*a*c_val  # para ecuación aB^2 - bB - c = 0 reescrita
+# Raíces de -0.3*B^2 + 0.4*B + 1 = 0:
+B1 = (-theta1 + sqrt(theta1^2 + 4*theta2)) / (2*theta2)
+B2 = (-theta1 - sqrt(theta1^2 + 4*theta2)) / (2*theta2)
+# Alternativa: resolver directamente
+coefs = c(1, theta1, theta2)  # coeficientes del polinomio 1 + 0.4*B - 0.3*B^2
+raices = polyroot(coefs)
+Mod(raices)  # Si ambos módulos > 1, es invertible
+
+# b) Media: mu = delta / (1 - phi)
+mu = delta / (1 - phi)
+mu  # = 2 / 0.5 = 4
+
+# c) Varianza: para ARMA(1,2) se calcula con el proceso centrado
+# Y_tilde_t = phi*Y_tilde_{t-1} + eps_t + theta1*eps_{t-1} + theta2*eps_{t-2}
+# gamma_0 = phi*gamma_1 + sigma2 + theta1*(phi + theta1)*sigma2 + theta2*(phi*(phi + theta1) + theta2)*sigma2
+# Se resuelve el sistema de Yule-Walker generalizado:
+# gamma_0 = phi*gamma_1 + sigma2*(1 + theta1*(phi + theta1) + theta2*(phi*(phi + theta1) + theta2))
+# Más sencillo usando la fórmula general:
+# gamma_0 = phi*gamma_1 + sigma2 + theta1*E[eps_{t-1}*Y_tilde_t] + theta2*E[eps_{t-2}*Y_tilde_t]
+
+# E[eps_t * Y_tilde_t] = sigma2
+# E[eps_{t-1} * Y_tilde_t] = phi*sigma2 + theta1*sigma2 = (phi + theta1)*sigma2
+# E[eps_{t-2} * Y_tilde_t] = phi*(phi + theta1)*sigma2 + theta2*sigma2
+
+c0 = sigma2                                        # E[eps_t * Y_tilde_t]
+c1 = (phi + theta1) * sigma2                       # E[eps_{t-1} * Y_tilde_t]
+c2 = (phi*(phi + theta1) + theta2) * sigma2        # E[eps_{t-2} * Y_tilde_t]
+
+# gamma_0 = phi*gamma_1 + c0 + theta1*c1 + theta2*c2
+# gamma_1 = phi*gamma_0 + theta1*c0 + theta2*c1
+# gamma_2 = phi*gamma_1 + theta2*c0
+# gamma_k = phi*gamma_{k-1} para k >= 3
+
+gamma1_expr = function(g0) phi*g0 + theta1*c0 + theta2*c1
+gamma0_eq = function(g0) phi*gamma1_expr(g0) + c0 + theta1*c1 + theta2*c2 - g0
+# Resolver: g0 = phi*(phi*g0 + theta1*c0 + theta2*c1) + c0 + theta1*c1 + theta2*c2
+# g0*(1 - phi^2) = phi*(theta1*c0 + theta2*c1) + c0 + theta1*c1 + theta2*c2
+gamma0 = (phi*(theta1*c0 + theta2*c1) + c0 + theta1*c1 + theta2*c2) / (1 - phi^2)
+gamma0
+
+gamma1 = gamma1_expr(gamma0)
+gamma1
+
+# d) FAC
+rho1 = gamma1 / gamma0
+rho1
+
+gamma2 = phi*gamma1 + theta2*c0
+rho2 = gamma2 / gamma0
+rho2
+
+# Para k >= 3: gamma_k = phi*gamma_{k-1}
+gamma3 = phi * gamma2
+rho3 = gamma3 / gamma0
+rho3
+```
+
+### Ejercicio 16: proceso ARMA(1,2) -- II
+
+*Dado el proceso $(1 - 0.3 \cdot B) \cdot Y_t = (1 - 0.5 \cdot B + 0.2 \cdot B^2) \cdot \varepsilon_t$, donde $\varepsilon_t$ es ruido blanco con $\sigma_{\varepsilon}^{2} = 2$, se pide:*
+
+*a) ¿Es el proceso estacionario e invertible?*
+
+*b) Calcular la media del proceso.*
+
+*c) Calcular los coeficientes de la FAC para $k = 1, 2, 3$.*
+
+```{r ejer-16, exercise=TRUE, exercise.lines = 25}
+# Proceso ARMA(1,2): (1 - 0.3*B)*Y_t = (1 - 0.5*B + 0.2*B^2)*eps_t
+# Y_t = 0.3*Y_{t-1} + eps_t - 0.5*eps_{t-1} + 0.2*eps_{t-2}
+phi = 0.3
+theta1 = -0.5
+theta2 = 0.2
+sigma2 = 2
+
+```
+
+```{r ejer-16-hint}
+# Proceso ARMA(1,2): (1 - 0.3*B)*Y_t = (1 - 0.5*B + 0.2*B^2)*eps_t
+phi = 0.3
+theta1 = -0.5
+theta2 = 0.2
+sigma2 = 2
+
+# a) Estacionariedad: raíz del polinomio AR: 1 - 0.3*B = 0 => B = 1/0.3 = 3.333
+B_ar = 1 / phi
+abs(B_ar)  # |B| = 3.333 > 1, es estacionario
+
+# Invertibilidad: raíces del polinomio MA: 1 - 0.5*B + 0.2*B^2 = 0
+coefs_ma = c(1, theta1, theta2)
+raices_ma = polyroot(coefs_ma)
+Mod(raices_ma)  # Comprobar que ambos módulos > 1
+# Alternativamente: disc = (-0.5)^2 - 4*0.2 = 0.25 - 0.8 = -0.55 < 0 (complejas)
+# |B| = sqrt(1/0.2) = sqrt(5) = 2.236 > 1, es invertible
+
+# b) Media: delta = 0, por tanto mu = 0
+mu = 0
+
+# c) FAC: Se calcula usando el sistema de Yule-Walker generalizado
+# E[eps_t * Y_tilde_t] = sigma2
+# E[eps_{t-1} * Y_tilde_t] = (phi + theta1)*sigma2
+# E[eps_{t-2} * Y_tilde_t] = (phi*(phi + theta1) + theta2)*sigma2
+
+c0 = sigma2
+c1 = (phi + theta1) * sigma2
+c2 = (phi*(phi + theta1) + theta2) * sigma2
+
+# gamma_1 = phi*gamma_0 + theta1*c0 + theta2*c1
+# gamma_0 = phi*gamma_1 + c0 + theta1*c1 + theta2*c2
+# Sustituyendo gamma_1:
+gamma0 = (phi*(theta1*c0 + theta2*c1) + c0 + theta1*c1 + theta2*c2) / (1 - phi^2)
+gamma0
+
+gamma1 = phi*gamma0 + theta1*c0 + theta2*c1
+gamma1
+
+gamma2 = phi*gamma1 + theta2*c0
+gamma2
+
+# Para k >= 3: gamma_k = phi*gamma_{k-1}
+gamma3 = phi * gamma2
+gamma3
+
+rho1 = gamma1 / gamma0
+rho2 = gamma2 / gamma0
+rho3 = gamma3 / gamma0
+rho1
+rho2
+rho3
+# Se observa que a partir del retardo 2, la FAC decrece geométricamente con razón phi = 0.3
+```

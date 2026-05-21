@@ -1,0 +1,590 @@
+---
+title: "Tutorial Heterocedasticidad"
+output: learnr::tutorial
+runtime: shiny_prerendered
+---
+
+```{r setup, include=FALSE}
+library(learnr)
+packageVersion("learnr")
+knitr::opts_chunk$set(echo = FALSE)
+```
+
+## Parte 1: Cuestiones teóricas
+
+### Pregunta 1
+```{r ejer-1}
+  question(
+    "¿Qué prueba se basa en dividir la muestra en dos grupos para detectar heterocedasticidad?",
+    answer("Goldfeld-Quandt", correct = TRUE),
+    answer("Breusch-Pagan"),
+    answer("White"),
+    answer("Durbin-Watson"),
+    correct = "Correcto. Esta prueba compara varianzas entre submuestras.",
+    incorrect = "Incorrecto. Revisa el enfoque de cada test."
+  )
+```
+### Pregunta 2
+```{r ejer-2}
+  question(
+    "¿Qué función en R permite aplicar el test de Goldfeld-Quandt?",
+    answer("gqtest()", correct = TRUE),
+    answer("gq.test()"),
+    answer("goldfeld()"),
+    answer("hetero_gq()"),
+    correct = "Correcto.",
+    incorrect = "Incorrecto. La función correcta es gqtest()."
+  )
+```
+### Pregunta 3
+```{r ejer-3}
+  question(
+    "El test de Breusch-Pagan evalúa si:",
+    answer("Los residuos tienen media cero"),
+    answer("La varianza del error depende de las variables explicativas", correct = TRUE),
+    answer("Existe autocorrelación"),
+    answer("El modelo es lineal"),
+    correct = "Correcto.",
+    incorrect = "Incorrecto. Se enfoca en la varianza condicional."
+  )
+```
+  
+### Pregunta 4
+```{r ejer-4}
+  question(
+    "¿Qué característica distingue al test de White?",
+    answer("Asume normalidad estricta"),
+    answer("Incluye términos cuadráticos e interacciones", correct = TRUE),
+    answer("Solo usa residuos ordenados"),
+    answer("No usa regresión auxiliar"),
+    correct = "Correcto.",
+    incorrect = "Incorrecto. White es más general."
+  )
+```
+  
+### Pregunta 5
+```{r ejer-5}
+  question(
+    "¿Cómo se puede implementar el test de White en R?",
+    answer("bptest(modelo, ~ fitted(modelo) + I(fitted(modelo)^2))", correct = TRUE),
+    answer("white.test(modelo)"),
+    answer("hetero.white(modelo)"),
+    answer("wtest(modelo)"),
+    correct = "Correcto.",
+    incorrect = "Incorrecto. Se implementa como extensión del BP."
+  )
+```
+  
+### Pregunta 6
+```{r ejer-6}
+  question(
+    "¿Qué gráfico es más útil para detectar heterocedasticidad visualmente?",
+    answer("Residuos vs valores ajustados", correct = TRUE),
+    answer("Histograma de la variable dependiente"),
+    answer("Gráfico de barras"),
+    answer("QQ-plot únicamente"),
+    correct = "Correcto.",
+    incorrect = "Incorrecto. Ese gráfico permite ver cambios en la varianza."
+  )
+```
+  
+### Pregunta 7
+```{r ejer-7}
+  question(
+    "Si la dispersión de los residuos aumenta con los valores ajustados, esto sugiere:",
+    answer("Homoscedasticidad"),
+    answer("Heterocedasticidad", correct = TRUE),
+    answer("Normalidad"),
+    answer("Multicolinealidad"),
+    correct = "Correcto.",
+    incorrect = "Incorrecto. Es un patrón típico de heterocedasticidad."
+  )
+```
+  
+### Pregunta 8
+```{r ejer-8}
+  question(
+    "¿Cuál es la idea principal de los Mínimos Cuadrados Ponderados (WLS)?",
+    answer("Asignar igual peso a todas las observaciones"),
+    answer("Asignar mayor peso a observaciones con mayor varianza"),
+    answer("Asignar menor peso a observaciones con mayor varianza", correct = TRUE),
+    answer("Eliminar observaciones"),
+    correct = "Correcto.",
+    incorrect = "Incorrecto. Se pondera inversamente a la varianza."
+  )
+```
+  
+### Pregunta 9
+```{r ejer-9}
+  question(
+    "¿Qué comando permite estimar un modelo WLS en R?",
+    answer("lm(y ~ x, weights = w)", correct = TRUE),
+    answer("wls(y ~ x)"),
+    answer("gls(y ~ x, weight = w)"),
+    answer("lmw(y ~ x)"),
+    correct = "Correcto.",
+    incorrect = "Incorrecto. Se usa el argumento weights en lm()."
+  )
+```
+  
+### Pregunta 10
+```{r ejer-10}
+  question(
+    "¿Por qué aplicar logaritmos puede ayudar con la heterocedasticidad?",
+    answer("Reduce la variabilidad relativa de los datos", correct = TRUE),
+    answer("Elimina todas las correlaciones"),
+    answer("Hace el modelo no lineal siempre"),
+    answer("Aumenta la varianza del error"),
+    correct = "Correcto.",
+    incorrect = "Incorrecto. Los logaritmos estabilizan la varianza."
+  )
+```
+### Pregunta 11
+```{r ejer-11}
+  question(
+    "Completa el código para aplicar el test de Breusch-Pagan:",
+    answer("bptest(modelo)", correct = TRUE),
+    answer("bp(modelo)"),
+    answer("breusch(modelo)"),
+    answer("test.bp(modelo)"),
+    correct = "Correcto.",
+    incorrect = "La función correcta es bptest()."
+  )
+```
+  
+### Pregunta 12
+```{r ejer-12}
+  question(
+    "Si el p-value del test de Breusch-Pagan es 0.03, ¿qué concluyes?",
+    answer("No hay heterocedasticidad"),
+    answer("Hay heterocedasticidad", correct = TRUE),
+    answer("El modelo es perfecto"),
+    answer("Hay autocorrelación"),
+    correct = "Correcto. Se rechaza homocedasticidad al 95% de confianza.",
+    incorrect = "Incorrecto. p < 0.05 implica heterocedasticidad."
+  )
+```
+  
+### Pregunta 13
+```{r ejer-13}
+  question(
+    "Completa el código para aplicar el test de Goldfeld-Quandt:",
+    answer("gqtest(modelo)", correct = TRUE),
+    answer("goldfeld(modelo)"),
+    answer("gq.test(modelo)"),
+    answer("testgq(modelo)"),
+    correct = "Correcto.",
+    incorrect = "La función correcta es gqtest()."
+  )
+```
+  
+### Pregunta 14
+```{r ejer-14}
+  question(
+    "Si el test de Goldfeld-Quandt arroja un p-value alto (>0.1), entonces:",
+    answer("Hay heterocedasticidad fuerte"),
+    answer("No hay evidencia de heterocedasticidad", correct = TRUE),
+    answer("Hay multicolinealidad"),
+    answer("El modelo está mal especificado"),
+    correct = "Correcto.",
+    incorrect = "Incorrecto. No se rechaza homocedasticidad."
+  )
+```
+  
+### Pregunta 15
+```{r ejer-15}
+  question(
+    "Indica el código para una versión del test de White:",
+    answer("bptest(modelo, ~ fitted(modelo) + I(fitted(modelo)^2))", correct = TRUE),
+    answer("white(modelo)"),
+    answer("wtest(modelo)"),
+    answer("hetero.white(modelo)"),
+    correct = "Correcto.",
+    incorrect = "Se implementa como extensión del Breusch-Pagan."
+  )
+```
+  
+### Pregunta 16
+```{r ejer-16}
+  question(
+    "Observas un gráfico de residuos vs ajustados con forma de embudo. ¿Qué indica?",
+    answer("Homoscedasticidad"),
+    answer("Heterocedasticidad", correct = TRUE),
+    answer("Normalidad perfecta"),
+    answer("No hay relación"),
+    correct = "Correcto.",
+    incorrect = "Incorrecto. El patrón indica varianza no constante."
+  )
+```
+  
+### Pregunta 17
+```{r ejer-17}
+  question(
+    "Completa el código para graficar residuos vs valores ajustados:",
+    answer("plot(fitted(modelo), resid(modelo))", correct = TRUE),
+    answer("plot(modelo)"),
+    answer("resid_plot(modelo)"),
+    answer("plot(y, x)"),
+    correct = "Correcto.",
+    incorrect = "Ese es el gráfico clave para detectar heterocedasticidad."
+  )
+```
+  
+### Pregunta 18
+```{r ejer-18}
+  question(
+    "Si detectas heterocedasticidad, ¿qué opción es válida?",
+    answer("Ignorarla siempre"),
+    answer("Usar errores estándar robustos", correct = TRUE),
+    answer("Eliminar el modelo"),
+    answer("Cambiar la variable dependiente arbitrariamente"),
+    correct = "Correcto.",
+    incorrect = "Incorrecto. Hay soluciones como errores robustos."
+  )
+```
+  
+### Pregunta 19
+```{r ejer-19}
+  question(
+    "Completa el código para estimar un modelo con errores robustos:",
+    answer("coeftest(modelo, vcov = vcovHC(modelo))", correct = TRUE),
+    answer("robust(modelo)"),
+    answer("vcov(modelo)"),
+    answer("se.robust(modelo)"),
+    correct = "Correcto.",
+    incorrect = "Se usa vcovHC con coeftest()."
+  )
+```
+  
+### Pregunta 20
+```{r ejer-20}
+  question(
+    "Si aplicas log(y) y la heterocedasticidad desaparece, ¿qué puedes concluir?",
+    answer("La transformación ayudó a estabilizar la varianza", correct = TRUE),
+    answer("El modelo empeoró"),
+    answer("Los datos son incorrectos"),
+    answer("El test estaba mal"),
+    correct = "Correcto.",
+    incorrect = "Incorrecto. Es una solución común."
+  )
+```
+### Pregunta 21
+```{r ejer-21}
+question(
+  " El comando bptest(modelo) se utiliza para corregir la heterocedasticidad en un modelo de regresión en R.",
+  answer("Verdadero"),
+  answer("Falso", correct = TRUE),
+    correct = "Correcto.",
+    incorrect = "Incorrecto. Es una solución común."
+  )
+
+```
+  
+### Pregunta 22
+```{r ejer-22}
+question(
+  "Con un p-value = 0.01 en el test de Breusch-Pagan.\n\n¿Hay evidencia de heterocedasticidad?",
+  answer("Verdadero", correct = TRUE),
+  answer("Falso"),
+    correct = "Correcto.",
+    incorrect = "Incorrecto. Es una solución común."
+  )
+```
+  
+### Pregunta 23
+```{r ejer-23}
+question(
+  "El comando plot(fitted(modelo), resid(modelo)) sirve para graficar los residuos frente a los valores ajustados en un modelo de regresión.",
+  answer("Verdadero", correct = TRUE),
+  answer("Falso"),
+    correct = "Correcto.",
+    incorrect = "Incorrecto. Es una solución común."
+  )
+```
+  
+### Pregunta 24
+```{r ejer-24}
+question(
+  "¿El patrón en forma de embudo o una dispersión creciente de los residuos indica homocedasticidad?",
+  answer("Verdadero"),
+  answer("Falso", correct = TRUE),
+    correct = "Correcto.",
+    incorrect = "Incorrecto. Es una solución común."
+  )
+```
+
+### Pregunta 25
+```{r ejer-25}
+question(
+  " Si en un modelo de regresión los residuos muestran varianza constante a lo largo de los valores ajustados, ¿existe heterocedasticidad?",
+  answer("Falso", correct = TRUE),
+  answer("Verdadero"),
+    correct = "Correcto.",
+    incorrect = "Incorrecto. Es una solución común."
+  )
+```
+
+### Pregunta 26
+```{r ejer-26}
+question(
+  "La función gqtest(modelo) se utiliza para realizar el test de Goldfeld-Quandt en R.",
+  answer("Verdadero", correct = TRUE),
+  answer("Falso"),
+    correct = "Correcto.",
+    incorrect = "Incorrecto. Es una solución común."
+  )
+```
+  
+### Pregunta 27
+```{r ejer-27}
+question(
+  "Con un p-value = 0.20 en el test de Goldfeld-Quandt.\n\n¿Hay evidencia de heterocedasticidad?",
+  answer("Verdadero"),
+  answer("Falso", correct = TRUE),
+    correct = "Correcto.",
+    incorrect = "Incorrecto. Es una solución común."
+  )
+```
+  
+### Pregunta 28
+```{r ejer-28}
+question(
+  "La transformación log(x) se utiliza principalmente para aumentar la heterocedasticidad en un modelo de regresión.",
+  answer("Verdadero"),
+  answer("Falso", correct = TRUE),
+    correct = "Correcto.",
+    incorrect = "Incorrecto. Es una solución común."
+  )
+```
+  
+### Pregunta 29
+```{r ejer-29}
+question(
+  "Los Mínimos Cuadrados Ponderados (WLS) asignan menos peso a las observaciones con mayor varianza.",
+  answer("Verdadero", correct = TRUE),
+  answer("Falso"),
+    correct = "Correcto.",
+    incorrect = "Incorrecto. Es una solución común."
+  )
+```
+  
+### Pregunta 30
+```{r ejer-30}
+question(
+  "En R, el modelo de Mínimos Cuadrados Ponderados (WLS) se estima con: lm(y ~ x, weights = w).",
+  answer("Verdadero", correct = TRUE),
+  answer("Falso"),
+    correct = "Correcto.",
+    incorrect = "Incorrecto. Es una solución común."
+  )
+```
+
+## Parte 2: Trabajamos con R
+
+*Para poder trabajar correctamente en los siguientes ejercicios, ha de asegurarse que están instalados los paquetes __carData__ y __lmtest__.*
+
+*Para reiniciar la prueba pulse sobre __Star Over__.*
+
+*Os recomendamos que investiguéis aquellos comandos que no conozcáis usando la ayuda de **R**. Por ejemplo: help(abline).*
+
+### Ejercicio 1
+
+*En la base de datos __Salaries__ de la librería de R __carData__ tiene información sobre 6 variables, entre las que se encuentra el salario de nueve meses (denominada __salary__, medida en dólares) de 397 profesores universitarios, la disciplina (__discipline__, teórica=A o aplicada=B) a la que se dedican, su género (__sex__) o años de servicio (__yrs.service__). Para más detalles ejecutar help(Salaries).*
+
+*Contraste mediante Breusch-Pagan si en el modelo que explica el salario en función del resto de variables explicativas existe heterocedasticidad. Tenga en cuenta que la variable __disciplina__ se define para que sea igual a 1 cuando la disciplina es teórica y 0 cuando es aplicada, mientras que la variable __genero__ se define para que sea igual a 1 cuando el género es masculino y 0 cuando es femenino.*
+
+```{r pract-1, exercise=TRUE, exercise.lines = 9}
+library(carData)
+attach(Salaries) 
+summary(Salaries)
+disciplina = ifelse(discipline=="A", 1, 0)
+genero = ifelse(sex=="Male", 1, 0)
+```
+
+```{r pract-1-hint}
+library(lmtest)
+library(carData)
+attach(Salaries) 
+disciplina = ifelse(discipline=="A", 1, 0)
+genero = ifelse(sex=="Male", 1, 0)
+modelo = lm(salary~disciplina+genero+yrs.service)
+bptest(modelo)#El p-valor es menor que 0.01 por lo que con un 99% de confianza se rechaza la hipótesis nula de homocedastidad del modelo
+```
+
+*Realice ahora el contraste de White incluyendo el cuadrado de la variable __yrs.service__*
+
+```{r pract-1-bis, exercise=TRUE, exercise.lines = 6}
+```
+
+```{r pract-1-bis-hint}
+bptest(modelo, ~ yrs.service^2)#El p-valor es menor que 0.01 por lo que con un 99% de confianza se rechaza la hipótesis nula de homocedastidad del modelo
+```
+*Realice ahora el test de Glesjer suponiendo que la variable __yrs.service__ es la causante de la existencia de hetrocedasticida y para h=1, h=2, h=1/2*
+
+```{r pract-1-bis2, exercise=TRUE, exercise.lines = 6}
+```
+
+```{r pract-1-bis2-hint}
+e=residuals(modelo)
+y=abs(e)
+yrs.service.sq=yrs.service^2
+yrs.service.sqrt=yrs.service^(1/2)
+
+glesjer_h1=lm(y~yrs.service)
+glesjer_h2=lm(y~yrs.service.sq)
+glesjer_hsqrt=lm(y~yrs.service.sqrt)
+summary(glesjer_h1)$coefficients
+summary(glesjer_h2)$coefficients
+summary(glesjer_hsqrt)$coefficients
+#En los tres casos se rechaza la hipótesis nula del test de significación individual
+summary(glesjer_h1)$r.squared
+summary(glesjer_h2)$r.squared
+summary(glesjer_hsqrt)$r.squared
+#El coeficiente de determinación es mayor para h=2, por lo que el esquema de comportamiento de la varianza podría ser que la varianza de la perturbación aumente a medida que aumenta el cuadrado de la variable __yrs.service__.
+```
+*Realice un gráfico que representen los residuos en valor absoluto en función de la variable __yrs.service__*
+
+```{r pract-1-bis3, exercise=TRUE, exercise.lines = 6}
+```
+
+```{r pract-1-bis3-hint}
+plot(y, yrs.service,
+     xlab = "yrs.service",
+     ylab = "Residuos en valor absoluto",
+     main = "yrs.service vs Residuos en valor absoluto")
+```
+
+*Realice un gráfico que representen los residuos en valor absoluto en función del cuadrado de la variable __yrs.service__*
+
+```{r pract-1-bis4, exercise=TRUE, exercise.lines = 6}
+```
+
+```{r pract-1-bis4-hint}
+plot(y, yrs.service.sq,
+     xlab = "yrs.service al cuadrado",
+     ylab = "Residuos en valor absoluto",
+     main = "yrs.service al cuadrado vs Residuos en valor absoluto")
+```
+
+*Tome logarítmos en la variable dependiente del modelo inicial y contraste nuevamente la posible existencia de heterocedasticidad*
+
+```{r pract-1-bis5, exercise=TRUE, exercise.lines = 6}
+```
+
+```{r pract-1-bis5-hint}
+library(lmtest)
+Salaries$disciplina = ifelse(discipline=="A", 1, 0)
+Salaries$genero = ifelse(sex=="Male", 1, 0)
+modelo_log_1 = lm(log(salary)~disciplina+genero+yrs.service)
+bptest(modelo_log_1)#El p-valor es menor que 0.01 por lo que con un 99% de confianza se rechaza la hipótesis nula de homocedastidad del modelo, por lo lo que el logarítmo no ha corregido el modelo. 
+ 
+```        
+
+*Tome logarítmos en la variable dependiente del modelo inicial y en la variable sospechosa de causar la heterocedasticidad y contraste nuevamente la posible existencia de heterocedasticidad*
+
+```{r pract-1-bis6, exercise=TRUE, exercise.lines = 6}
+```
+
+```{r pract-1-bis6-hint}
+library(lmtest)
+Salaries_filtrados <- Salaries[Salaries$yrs.service > 0, ]
+summary(Salaries_filtrados)
+modelo_log_2 = lm(log(salary)~disciplina+genero+log(yrs.service), data=Salaries_filtrados)
+bptest(modelo_log_2)#El p-valor es menor que 0.01 por lo que con un 99% de confianza se rechaza la hipótesis nula de homocedastidad del modelo, por lo lo que el logarítmo no ha corregido el modelo. 
+```
+
+*Obtenga la estimación del modelo mediante estimadores minimos cuadrados ponderados. Contraste mediante Breusch-Pagan si el modelo anterior presenta heterocedasticidad*
+
+```{r pract-1-bis7, exercise=TRUE, exercise.lines = 6}
+```
+
+```{r pract-1-bis7-hint}
+library(lmtest)
+modelo_wls <- lm(salary ~ disciplina + genero + yrs.service,
+                 data = Salaries_filtrados,
+                 weights = 1 / yrs.service^2)
+summary(modelo_wls)
+bptest(modelo_wls)
+```
+
+*Obtenga la estimación del modelo mediante estimadores robustos*
+
+```{r pract-1-bis8, exercise=TRUE, exercise.lines = 6}
+```
+
+```{r pract-1-bis8-hint}
+library(sandwich)
+library(lmtest) 
+modelo <- lm(salary ~ disciplina + genero + yrs.service,
+                 data = Salaries)
+summary(modelo)
+coeftest(modelo, vcov = vcovHC(modelo, type = "HC1"))
+```
+### Ejercicio 2
+
+*Considere la base de datos women incluida en R, que recoge información sobre la altura (height) y el peso (weight) de 15 mujeres. Estimar mediante mínimos cuadrados ordinarios el  modelo de regresión lineal que explique el peso en función de la altura:*
+
+```{r pract-2, exercise=TRUE, exercise.lines = 9}
+```
+
+```{r pract-2-hint}
+data(women)
+attach(women)
+modelo_women=lm(weight~height)
+
+```
+
+*Representar gráficamente los residuos en función del numero de observaciones*
+
+```{r pract-2-bis1, exercise=TRUE, exercise.lines = 12}
+
+```
+
+```{r pract-2-bis1-hint}
+residuos <- resid(modelo_women)
+
+plot(residuos,
+     type = "b",
+     pch = 19,
+     xlab = "Observación",
+     ylab = "Residuo",
+     main = "Residuos en función de las observaciones")
+
+abline(h = 0, col = "red", lwd = 2)
+```
+*Representar gráficamente  el gráfico de residuos al cuadrado frente a la variable height.*
+
+```{r pract-2-bis2, exercise=TRUE, exercise.lines = 12}
+
+```
+
+```{r pract-2-bis2-hint}
+residuos2 <- resid(modelo_women)^2
+
+plot(women$height,
+     residuos2,
+     pch = 19,
+     xlab = "Height",
+     ylab = "Residuos al cuadrado",
+     main = "Residuos² en función de height")
+
+abline(lm(residuos2 ~ women$height),
+       col = "blue",
+       lwd = 2)
+```
+
+*Aplicar el test de Goldfeld–Quandt para contrastar la presencia de heterocedasticidad en el modelo.*
+
+
+```{r pract-2-bis3, exercise=TRUE, exercise.lines = 12}
+
+```
+
+```{r pract-2-bis3-hint}
+install.packages("lmtest")
+library(lmtest)
+
+gqtest(modelo_women,
+       order.by = ~ height,
+       data = women) #El p-valor es 0.03956, por lo que es menor que 0.05 pero mayor que 0.01. Por tanto, con un 95% de confianza se rechaza la hipótesis nula de homocedasticidad del modelo, sin embargo, con un 99% de confianza no se rechaza dicha hipótesis. En consecuencia, la evidencia de Heterocedasticidad es significativa al 5% pero no al 1%, por lo que los resultados dependen del nivel de significación elegido. 
+```

@@ -1,0 +1,668 @@
+---
+title: "Quiz — Modelos de Función de Transferencia"
+subtitle: "Econometría 3 · Tema 4: Análisis de intervención y función de transferencia"
+author: "Proyecto Learn. Universidad de Granada"
+date: "`r format(Sys.Date(), '%d de %B de %Y')`"
+output:
+  learnr::tutorial:
+    progressive: true
+    allow_skip: true
+    theme: flatly
+    reset_button: true
+runtime: shiny_prerendered
+---
+
+```{r setup, include=FALSE}
+library(learnr)
+knitr::opts_chunk$set(echo = FALSE)
+tutorial_options(exercise.timelimit = 60)
+options(tutorial.storage = "none")
+
+pregunta <- function(texto, ...) {
+  learnr::question(
+    texto,
+    ...,
+    allow_retry = TRUE,
+    random_answer_order = TRUE,
+    correct   = "¡Correcto!",
+    incorrect = "Incorrecto, inténtalo de nuevo."
+  )
+}
+```
+
+---
+
+## Introducción
+
+Este quiz evalúa tu comprensión del **Tema 4: Modelos de función de transferencia**.
+
+Las preguntas están organizadas en cuatro bloques:
+
+1. **Análisis de intervención** — Concepto, tipos de variables de intervención
+2. **Variable impulso** — Definición, respuesta a la intervención con y sin parte AR
+3. **Variable escalón** — Definición, respuesta a la intervención con y sin parte AR, efecto a largo plazo
+4. **Función de transferencia** — Generalización, polinomio C(B), pesos
+
+> Cada bloque combina preguntas conceptuales y ejercicios de cálculo numérico basados en la relación de ejercicios del tema.
+
+---
+
+## Bloque 1: Análisis de intervención
+
+### Pregunta 1 · Definición
+
+```{r p1, echo=FALSE}
+pregunta(
+  "¿Qué es el análisis de intervención en series temporales?",
+  answer(
+    "Una técnica que permite incorporar los efectos de fuerzas o eventos exógenos (terremotos, pandemias, cambios legislativos...) en el análisis de una serie temporal, estudiando cómo cambia el comportamiento de la serie tras la intervención.",
+    correct = TRUE,
+    message = "Exacto. El análisis de intervención amplía un modelo ARMA estacionario incluyendo una variable que representa el evento exógeno. Permite cuantificar el efecto de la intervención sobre la serie."
+  ),
+  answer(
+    "Un método para eliminar la tendencia y estacionalidad de una serie temporal antes de ajustar un modelo ARIMA.",
+    correct = FALSE,
+    message = "Eso describe el preprocesado de series temporales (diferenciación, descomposición), no el análisis de intervención. Este último añade una variable exógena al modelo para capturar un evento concreto."
+  ),
+  answer(
+    "Un contraste estadístico para detectar cambios estructurales en la varianza de la serie.",
+    correct = FALSE,
+    message = "Los cambios en la varianza se estudian con modelos ARCH/GARCH (Tema 5). El análisis de intervención se centra en cambios en el nivel o tendencia de la serie debidos a un evento conocido."
+  ),
+  answer(
+    "Una técnica exclusiva para series financieras que mide el impacto de las noticias en los precios.",
+    correct = FALSE,
+    message = "El análisis de intervención puede aplicarse a cualquier serie temporal (tráfico aéreo, contaminación, llamadas a un centro de soporte...), no solo a series financieras."
+  )
+)
+```
+
+### Pregunta 2 · Tipos de variable de intervención
+
+```{r p2, echo=FALSE}
+pregunta(
+  "¿Cuál es la diferencia fundamental entre una variable impulso y una variable escalón?",
+  answer(
+    "La variable impulso vale 1 solo en el instante de la intervención y 0 en el resto (efecto transitorio); la variable escalón vale 0 antes de la intervención y 1 a partir de ella (efecto permanente).",
+    correct = TRUE,
+    message = "Correcto. Esta distinción es clave: el impulso modela eventos puntuales (un atentado, un día de descuento) mientras que el escalón modela cambios permanentes en el entorno (una nueva ley, una nueva tecnología instalada)."
+  ),
+  answer(
+    "La variable impulso modela efectos permanentes y la variable escalón modela efectos transitorios.",
+    correct = FALSE,
+    message = "Es al revés: el impulso tiene efecto transitorio (solo actúa en el instante t₀) y el escalón tiene efecto permanente (actúa desde t₀ en adelante)."
+  ),
+  answer(
+    "Ambas variables son equivalentes cuando el modelo no tiene parte autorregresiva.",
+    correct = FALSE,
+    message = "Aunque sin parte AR ambas producen efectos constantes en su ámbito de aplicación, siguen siendo distintas: el impulso actúa solo en un instante y el escalón actúa de forma continua desde t₀."
+  ),
+  answer(
+    "La variable escalón solo puede usarse en modelos sin parte autorregresiva.",
+    correct = FALSE,
+    message = "La variable escalón puede incluirse en cualquier modelo ARMA, con o sin parte autorregresiva. La presencia de AR afecta a la dinámica de la respuesta, no a la posibilidad de usar la variable escalón."
+  )
+)
+```
+
+### Pregunta 3 · Estructura del modelo de intervención
+
+```{r p3, echo=FALSE}
+pregunta(
+  "Un modelo de intervención tiene la forma $(1-\\phi_1 B - \\cdots - \\phi_p B^p)Y_t = \\delta + c_0 z_t + (1+\\theta_1 B + \\cdots + \\theta_q B^q)\\varepsilon_t$. ¿Qué representa el parámetro $c_0$?",
+  answer(
+    "El efecto inmediato de la intervención sobre $Y_t$ en el instante $t_0$ en que ocurre.",
+    correct = TRUE,
+    message = "Correcto. $c_0$ es el coeficiente de la variable de intervención $z_t$. En el instante $t_0$ (cuando $z_t=1$), el término $c_0 z_t$ aporta directamente $c_0$ unidades a $Y_t$. Si el modelo tiene parte AR, este efecto se propagará en el tiempo."
+  ),
+  answer(
+    "La media del proceso antes de la intervención.",
+    correct = FALSE,
+    message = "La media antes de la intervención se obtiene de δ y los parámetros AR, no de c₀. c₀ mide el cambio producido por la intervención, no el nivel previo."
+  ),
+  answer(
+    "El efecto acumulado total de la intervención a lo largo del tiempo.",
+    correct = FALSE,
+    message = "c₀ es solo el efecto en t₀. El efecto acumulado a largo plazo depende también de los coeficientes AR"
+  ),
+  answer(
+    "La varianza del término de error durante la intervención.",
+    correct = FALSE,
+    message = "La varianza del error viene determinada por los parámetros del polinomio MA θ(B), no por c₀."
+  )
+)
+```
+
+---
+
+## Bloque 2: Variable impulso
+
+### Pregunta 4 · Respuesta sin parte AR
+
+```{r p4, echo=FALSE}
+pregunta(
+  "En el modelo $Y_t = \\delta + c_0 z_t + \\theta(B)\\varepsilon_t$ con variable impulso $z_t$, ¿cómo es la respuesta a la intervención?",
+  answer(
+    "El efecto es transitorio y puntual: en $t_0$ la serie cambia en $c_0$ unidades y en todos los demás instantes el efecto es nulo.",
+    correct = TRUE,
+    message = "Correcto. Sin parte AR, la variable impulso produce un efecto puntual de tamaño c₀ únicamente en t₀. Antes y después, la serie vuelve a su comportamiento habitual. Es como un pico que aparece y desaparece en un solo periodo."
+  ),
+  answer(
+    "El efecto es permanente: a partir de $t_0$ la serie se desplaza en $c_0$ unidades para siempre.",
+    correct = FALSE,
+    message = "Un efecto permanente constante es característico de la variable escalón sin parte AR, no del impulso. El impulso solo actúa en el instante t₀."
+  ),
+  answer(
+    "El efecto es transitorio y decreciente: empieza en $c_0$ y se va reduciendo gradualmente hasta cero.",
+    correct = FALSE,
+    message = "El efecto transitorio decreciente se produce cuando el modelo SÍ tiene parte autorregresiva. Sin AR, el impulso solo actúa en t₀ y su efecto es exactamente cero en todos los demás instantes."
+  ),
+  answer(
+    "No hay ningún efecto: la variable impulso solo afecta a los modelos con parte MA.",
+    correct = FALSE,
+    message = "La variable impulso afecta a cualquier modelo ARMA, con o sin parte MA. La parte MA no determina si hay efecto, sino cómo se distribuye el error en el tiempo."
+  )
+)
+```
+
+### Pregunta 5 · Respuesta con parte AR
+
+```{r p5, echo=FALSE}
+pregunta(
+  "En el modelo $(1-\\phi_1 B)Y_t = \\delta + c_0 z_t + \\varepsilon_t$ con variable impulso, ¿cómo es la respuesta a la intervención?",
+  answer(
+    "El efecto es transitorio pero decreciente: en $t_0$ vale $c_0$, en $t_0+1$ vale $c_0 \\phi_1$, en $t_0+2$ vale $c_0 \\phi_1^2$, y converge a cero dado que $|\\phi_1| < 1$.",
+    correct = TRUE,
+    message = "Correcto. La parte AR transmite el shock de la intervención a los periodos siguientes, multiplicado sucesivamente por $\\phi_1$. Como el proceso es estacionario ($|\\phi_1| < 1$), los coeficientes $(\\phi_1)^i$ convergen a cero y el efecto se disipa gradualmente."
+  ),
+  answer(
+    "El efecto es idéntico al caso sin parte AR: solo actúa en $t_0$ y luego desaparece.",
+    correct = FALSE,
+    message = "Cuando hay parte AR, el shock se propaga a los periodos siguientes a través de la dinámica autorregresiva. El efecto no desaparece de golpe en t₀+1."
+  ),
+  answer(
+    "El efecto es permanente y creciente: aumenta indefinidamente a partir de $t_0$.",
+    correct = FALSE,
+    message = "El efecto es transitorio y decreciente, no creciente. La estacionariedad del modelo (|φ₁|<1) garantiza que los coeficientes φ₁ⁱ tiendan a cero con i."
+  ),
+  answer(
+    "El efecto es permanente y constante igual a $c_0/(1-\\phi_1)$.",
+    correct = FALSE,
+    message = "Un efecto permanente constante igual a c₀/(1-φ₁) es el efecto a largo plazo de una variable escalón con parte AR, no de una variable impulso."
+  )
+)
+```
+
+### Ejercicio 1 · Cálculo con variable impulso y parte AR
+
+Se ha estimado el siguiente modelo sobre el número de llamadas semanales a un centro de soporte, donde se realizó una campaña de email promocional en la semana 11:
+
+$$Y_t = 10 + 0.6 Y_{t-1} + 28 z_t + \varepsilon_t, \quad z_t = \begin{cases} 1 & \text{si } t = 11 \\ 0 & \text{si } t \neq 11 \end{cases}$$
+
+Sabiendo que $(1-0.6B)^{-1} = 1 + 0.6B + 0.36B^2 + 0.22B^3 + \cdots$
+
+```{r ej1, exercise=TRUE, exercise.lines=18}
+phi   <- 0.6
+delta <- 10
+c0    <- 28
+
+# (a) Numero medio de llamadas ANTES de la campana (sin intervencion)
+# Formula: mu = delta / (1 - phi)
+media_antes <- 
+
+cat("(a) Media antes de la campana:", media_antes, "llamadas\n\n")
+
+# (b) Efecto de la campana en la semana 11 (t0)
+efecto_t0 <- 
+
+cat("(b) Efecto en semana 11:", efecto_t0, "llamadas adicionales\n")
+cat("    Total semana 11:", media_antes + efecto_t0, "llamadas\n\n")
+
+# (c) Efecto en semanas 12 y 13 (t0+1 y t0+2)
+efecto_t1 <- c0 * phi
+efecto_t2 <- c0 * phi^2
+
+cat("(c) Efecto en semana 12:", round(efecto_t1, 2), "llamadas adicionales\n")
+cat("    Efecto en semana 13:", round(efecto_t2, 2), "llamadas adicionales\n")
+```
+
+<div id="ej1-hint">
+**Pista:** La media antes de la intervención es `delta / (1 - phi)`. El efecto en t₀ es simplemente `c0`. En los periodos siguientes, el efecto se multiplica por φ cada vez: c₀·φ en t₀+1, c₀·φ² en t₀+2.
+</div>
+
+```{r ej1-solution}
+phi   <- 0.6
+delta <- 10
+c0    <- 28
+
+media_antes <- delta / (1 - phi)
+cat("(a) Media antes de la campana:", media_antes, "llamadas\n\n")
+
+efecto_t0 <- c0
+cat("(b) Efecto en semana 11:", efecto_t0, "llamadas adicionales\n")
+cat("    Total semana 11:", media_antes + efecto_t0, "llamadas\n\n")
+
+efecto_t1 <- c0 * phi
+efecto_t2 <- c0 * phi^2
+cat("(c) Efecto en semana 12:", round(efecto_t1, 2), "llamadas adicionales\n")
+cat("    Efecto en semana 13:", round(efecto_t2, 2), "llamadas adicionales\n")
+```
+
+---
+
+## Bloque 3: Variable escalón
+
+### Pregunta 6 · Respuesta sin parte AR
+
+```{r p6, echo=FALSE}
+pregunta(
+  "En el modelo $Y_t = \\delta + c_0 z_t + \\theta(B)\\varepsilon_t$ con variable escalón $z_t$, ¿cómo es la respuesta a la intervención?",
+  answer(
+    "El efecto es permanente y constante: antes de $t_0$ no hay efecto, y desde $t_0$ en adelante la serie se desplaza en exactamente $c_0$ unidades en cada periodo.",
+    correct = TRUE,
+    message = "Correcto. Sin parte AR, la variable escalón produce un desplazamiento de nivel constante e igual a c₀ a partir de t₀. El efecto no cambia con el tiempo: ni se acumula ni se disipa."
+  ),
+  answer(
+    "El efecto es transitorio: solo actúa en $t_0$ y en los periodos siguientes desaparece.",
+    correct = FALSE,
+    message = "Un efecto transitorio puntual es característico de la variable impulso, no del escalón. El escalón produce un efecto permanente porque $z_t$ sigue valiendo 1 en todos los periodos t ≥ t₀."
+  ),
+  answer(
+    "El efecto es permanente y creciente: se acumula hasta alcanzar el valor a largo plazo $c_0/(1-\\phi_1)$.",
+    correct = FALSE,
+    message = "El efecto creciente que converge a c₀/(1-φ₁) se produce cuando el modelo SÍ tiene parte autorregresiva. Sin AR, el desplazamiento es constante e igual a c₀ desde el primer momento."
+  ),
+  answer(
+    "El efecto depende del número de retardos del polinomio MA $\\theta(B)$.",
+    correct = FALSE,
+    message = "La parte MA afecta a la dinámica del error, no al efecto de la intervención. El efecto de la variable escalón sobre el nivel de la serie depende de c₀ y de la parte AR, no de la parte MA."
+  )
+)
+```
+
+### Pregunta 7 · Efecto a largo plazo con parte AR
+
+```{r p7, echo=FALSE}
+pregunta(
+  "En el modelo $(1-\\phi_1 B)Y_t = \\delta + c_0 z_t + \\varepsilon_t$ con variable escalón, ¿cuál es el efecto a largo plazo de la intervención?",
+  answer(
+    "$\\dfrac{c_0}{1-\\phi_1}$, resultado de acumular los efectos $c_0(1 + \\phi_1 + \\phi_1^2 + \\cdots) = c_0 \\cdot \\dfrac{1}{1-\\phi_1}$.",
+    correct = TRUE,
+    message = "Correcto. Con parte AR y variable escalón, los efectos se acumulan: $c_0$ en $t_0$, $c_0+c_0 \\phi_1$ en t₀+1, $c_0+c_0 \\phi_1+c_0 \\phi_1^2$ en t₀+2... La suma converge a $c_0/(1-\\phi_1)$ dado que $|\\phi_1|<1$."
+  ),
+  answer(
+    "$c_0$, ya que el modelo es estacionario y el efecto no puede crecer indefinidamente.",
+    correct = FALSE,
+    message = "c₀ es el efecto inmediato en t₀, no el efecto a largo plazo. Con parte AR, el efecto se va acumulando y converge a $c_0/(1-\\phi_1)$."
+  ),
+  answer(
+    "$\\delta/(1-\\phi_1)$, que es la media del proceso antes de la intervención.",
+    correct = FALSE,
+    message = "$\\delta/(1-\\phi_1)$ es la media del proceso antes de la intervención (cuando $z_t=0$). El efecto a largo plazo de la intervención es $c_0/(1-\\phi_1)$, que representa el cambio en la media producido por la intervención."
+  ),
+  answer(
+    "El efecto a largo plazo es cero porque la variable escalón se estabiliza.",
+    correct = FALSE,
+    message = "Al contrario: el efecto a largo plazo de la variable escalón es permanente y no nulo. Solo la variable impulso tiene efecto nulo a largo plazo (en un proceso estacionario)."
+  )
+)
+```
+
+### Pregunta 8 · Comparación escalón con y sin AR
+
+```{r p8, echo=FALSE}
+pregunta(
+  "¿Cuál es la diferencia entre la respuesta a una variable escalón en un modelo sin parte AR frente a uno con parte AR?",
+  answer(
+    "Sin AR el efecto es permanente y constante igual a $c_0$ desde $t_0$; con AR el efecto es también permanente pero se va acumulando gradualmente hasta converger al valor a largo plazo $c_0/(1-\\phi_1-\\cdots-\\phi_p)$.",
+    correct = TRUE,
+    message = "Exacto. En ambos casos el efecto es permanente. La diferencia es la dinámica: sin AR el desplazamiento es instantáneo y constante; con AR el cambio se produce de forma gradual y acumulativa, con una trayectoria que asciende (o desciende) hacia el nuevo nivel de largo plazo."
+  ),
+  answer(
+    "Sin AR el efecto es transitorio y con AR el efecto es permanente.",
+    correct = FALSE,
+    message = "Con variable escalón el efecto es permanente en ambos casos. Lo que cambia es si el desplazamiento es inmediato y constante (sin AR) o gradual y acumulativo (con AR)."
+  ),
+  answer(
+    "Con AR el efecto es siempre mayor que sin AR.",
+    correct = FALSE,
+    message = "No necesariamente. El efecto a largo plazo con AR es $c₀/(1-Σ \\phi_i)$. Si $Σ \\phi_i$ es negativo (parte AR amortiguadora), el efecto a largo plazo puede ser menor que c₀."
+  ),
+  answer(
+    "No hay diferencia: la variable escalón produce siempre el mismo resultado independientemente del modelo.",
+    correct = FALSE,
+    message = "La presencia de parte AR cambia fundamentalmente la dinámica de la respuesta: sin AR el efecto es inmediato y constante, con AR el efecto se propaga y acumula en el tiempo."
+  )
+)
+```
+
+### Ejercicio 2 · Cálculo con variable escalón y parte AR
+
+Se ha estimado el siguiente modelo sobre el número de llamadas semanales, donde se creó una sección FAQ en la semana 13:
+
+$$Y_t = 10 + 0.6 Y_{t-1} - 3 z_t + (1 - 0.2B)\varepsilon_t, \quad z_t = \begin{cases} 0 & \text{si } t < 13 \\ 1 & \text{si } t \geq 13 \end{cases}$$
+
+Sabiendo que $(1-0.6B)^{-1} = 1 + 0.6B + 0.36B^2 + 0.22B^3 + \cdots$
+
+```{r ej2, exercise=TRUE, exercise.lines=22}
+phi   <- 0.6
+delta <- 10
+c0    <- -3
+
+# (a) Media ANTES de la intervencion (zt = 0)
+media_antes <- 
+cat("(a) Media antes de la FAQ:", media_antes, "llamadas\n\n")
+
+# (b) Efecto inmediato en la semana 13 (t0)
+efecto_t0 <- 
+cat("(b) Efecto en semana 13:", efecto_t0, "llamadas\n")
+cat("    Total semana 13:", media_antes + efecto_t0, "llamadas\n\n")
+
+# (c) Efecto ACUMULADO en semanas 14 y 15
+# Con escalon y AR: efecto en t0+1 = c0 + c0*phi; en t0+2 = c0 + c0*phi + c0*phi^2
+efecto_t1 <- c0 + c0 * phi
+efecto_t2 <- c0 + c0 * phi + c0 * phi^2
+
+cat("(c) Efecto acumulado semana 14:", round(efecto_t1, 2), "llamadas\n")
+cat("    Efecto acumulado semana 15:", round(efecto_t2, 2), "llamadas\n\n")
+
+# (d) Efecto a largo plazo
+efecto_lp <- 
+cat("(d) Efecto a largo plazo:", round(efecto_lp, 2), "llamadas\n")
+```
+
+<div id="ej2-hint">
+**Pista:** La media antes es `delta / (1 - phi)`. Con variable escalón y parte AR, el efecto se acumula: en t₀ es c₀, en t₀+1 es c₀ + c₀·φ, en t₀+2 es c₀ + c₀·φ + c₀·φ², etc. El efecto a largo plazo es `c0 / (1 - phi)`.
+</div>
+
+```{r ej2-solution}
+phi   <- 0.6
+delta <- 10
+c0    <- -3
+
+media_antes <- delta / (1 - phi)
+cat("(a) Media antes de la FAQ:", media_antes, "llamadas\n\n")
+
+efecto_t0 <- c0
+cat("(b) Efecto en semana 13:", efecto_t0, "llamadas\n")
+cat("    Total semana 13:", media_antes + efecto_t0, "llamadas\n\n")
+
+efecto_t1 <- c0 + c0 * phi
+efecto_t2 <- c0 + c0 * phi + c0 * phi^2
+cat("(c) Efecto acumulado semana 14:", round(efecto_t1, 2), "llamadas\n")
+cat("    Efecto acumulado semana 15:", round(efecto_t2, 2), "llamadas\n\n")
+
+efecto_lp <- c0 / (1 - phi)
+cat("(d) Efecto a largo plazo:", round(efecto_lp, 2), "llamadas\n")
+```
+
+### Ejercicio 3 · Ley de conducción bajo el alcohol (Arizona, 1982)
+
+En julio de 1982 Arizona aprobó una ley estricta contra la conducción bajo el alcohol. El modelo estimado sobre el número de muertes **mensuales** por accidentes de tráfico es:
+
+$$(1 - 0.94B)Y_t = 8.8 - 8.53 z_t + \varepsilon_t, \quad z_t = \begin{cases} 0 & \text{si } t < \text{julio 1982} \\ 1 & \text{si } t \geq \text{julio 1982} \end{cases}$$
+
+Sabiendo que $(1-0.94B)^{-1} = 1 + 0.94B + 0.88B^2 + 0.83B^3 + 0.78B^4 + \cdots$
+
+```{r ej3, exercise=TRUE, exercise.lines=22}
+phi   <- 0.94
+delta <- 8.8
+c0    <- -8.53
+
+# (a) Media de accidentes ANTES de la ley
+media_antes <- 
+cat("(a) Media antes de la ley:", round(media_antes, 2), "accidentes/mes\n\n")
+
+# (b) Efecto en el MES de aplicacion de la ley (julio 1982)
+efecto_t0 <- 
+cat("(b) Efecto en julio 1982:", efecto_t0, "accidentes\n\n")
+
+# (c) Efecto acumulado en agosto y septiembre de 1982
+efecto_t1 <- c0 + c0 * phi
+efecto_t2 <- c0 + c0 * phi + c0 * phi^2
+cat("(c) Efecto acumulado en agosto 1982:", round(efecto_t1, 2), "accidentes\n")
+cat("    Efecto acumulado en septiembre 1982:", round(efecto_t2, 2), "accidentes\n\n")
+
+# (d) Efecto a largo plazo
+efecto_lp <- 
+cat("(d) Efecto a largo plazo:", round(efecto_lp, 2), "accidentes/mes\n")
+```
+
+<div id="ej3-hint">
+**Pista:** Es una variable escalón con parte AR. La media antes es `delta / (1 - phi)`. El efecto a largo plazo es `c0 / (1 - phi)`. Para los efectos acumulados en los meses siguientes: en t₀+1 es c₀ + c₀·φ, en t₀+2 es c₀ + c₀·φ + c₀·φ².
+</div>
+
+```{r ej3-solution}
+phi   <- 0.94
+delta <- 8.8
+c0    <- -8.53
+
+media_antes <- delta / (1 - phi)
+cat("(a) Media antes de la ley:", round(media_antes, 2), "accidentes/mes\n\n")
+
+efecto_t0 <- c0
+cat("(b) Efecto en julio 1982:", efecto_t0, "accidentes\n\n")
+
+efecto_t1 <- c0 + c0 * phi
+efecto_t2 <- c0 + c0 * phi + c0 * phi^2
+cat("(c) Efecto acumulado en agosto 1982:", round(efecto_t1, 2), "accidentes\n")
+cat("    Efecto acumulado en septiembre 1982:", round(efecto_t2, 2), "accidentes\n\n")
+
+efecto_lp <- c0 / (1 - phi)
+cat("(d) Efecto a largo plazo:", round(efecto_lp, 2), "accidentes/mes\n")
+```
+
+### Ejercicio 4 · Manifestación y contaminación (variable impulso sin AR)
+
+Una ciudad mide diariamente el nivel residual de óxido de nitrógeno. En el día 61 se celebra una manifestación que corta el tráfico. El modelo estimado es:
+
+$$Y_t = 20 - 7 z_t + \varepsilon_t, \quad z_t = \begin{cases} 1 & \text{si } t = 61 \\ 0 & \text{si } t \neq 61 \end{cases}$$
+
+```{r ej4, exercise=TRUE, exercise.lines=14}
+delta <- 20
+c0    <- -7
+
+# (a) Nivel medio de contaminacion en el dia 58 (antes de la manifestacion)
+media_antes <- 
+cat("(a) Nivel medio dia 58:", media_antes, "u.m.\n\n")
+
+# (b) Efecto de la manifestacion en el dia 61
+efecto_t0 <- 
+cat("(b) Efecto en dia 61:", efecto_t0, "u.m.\n\n")
+
+# (c) Efecto en los 2 dias siguientes (dias 62 y 63)
+# Sin parte AR, la variable impulso no se propaga
+cat("(c) Efecto en dia 62:", 0, "u.m. (sin parte AR, no hay propagacion)\n")
+cat("    Efecto en dia 63:", 0, "u.m.\n\n")
+
+# (d) Efecto a largo plazo
+cat("(d) Efecto a largo plazo: 0 u.m. (efecto transitorio, vuelve a la media)\n")
+```
+
+<div id="ej4-hint">
+**Pista:** Sin parte AR, la variable impulso tiene efecto c₀ solo en t₀ y cero en todos los demás instantes. La media antes es simplemente `delta`.
+</div>
+
+```{r ej4-solution}
+delta <- 20
+c0    <- -7
+
+media_antes <- delta
+cat("(a) Nivel medio dia 58:", media_antes, "u.m.\n\n")
+
+efecto_t0 <- c0
+cat("(b) Efecto en dia 61:", efecto_t0, "u.m.\n\n")
+
+cat("(c) Efecto en dia 62:", 0, "u.m. (sin parte AR, no hay propagacion)\n")
+cat("    Efecto en dia 63:", 0, "u.m.\n\n")
+
+cat("(d) Efecto a largo plazo: 0 u.m. (efecto transitorio, vuelve a la media)\n")
+```
+
+---
+
+## Bloque 4: Función de transferencia
+
+### Pregunta 9 · Diferencia con el modelo de intervención
+
+```{r p9, echo=FALSE}
+pregunta(
+  "¿Cuál es la diferencia fundamental entre un modelo de intervención y un modelo de función de transferencia?",
+  answer(
+    "En el modelo de intervención $z_t$ es una variable dicotómica determinista; en la función de transferencia $z_t$ puede ser cualquier proceso exógeno estacionario, no necesariamente una variable binaria.",
+    correct = TRUE,
+    message = "Correcto. La función de transferencia es una generalización: permite que la variable explicativa $z_t$ sea una serie temporal continua (por ejemplo, uso de fluorocarbonos, variables macroeconómicas), no solo un 0/1. Por eso también se denomina modelo de retrasos distribuidos."
+  ),
+  answer(
+    "La función de transferencia no incluye término de error, a diferencia del modelo de intervención.",
+    correct = FALSE,
+    message = "La función de transferencia sí incluye término de error $\\theta(B) \\varepsilon_t$. De hecho, su estructura completa es $\\phi(B)Y_t = \\delta + C(B)z_t + \\theta(B) \\varepsilon_t$."
+  ),
+  answer(
+    "En la función de transferencia $z_t$ solo puede tomar valores positivos.",
+    correct = FALSE,
+    message = "No hay ninguna restricción de signo sobre $z_t$. Puede ser cualquier proceso exógeno estacionario, con valores positivos, negativos o mixtos."
+  ),
+  answer(
+    "La función de transferencia solo puede aplicarse a modelos sin parte autorregresiva.",
+    correct = FALSE,
+    message = "La función de transferencia es compatible con parte autorregresiva."
+  )
+)
+```
+
+### Pregunta 10 · El polinomio C(B)
+
+```{r p10, echo=FALSE}
+pregunta(
+  "En el modelo de función de transferencia $\\phi(B)Y_t = \\delta + C(B)z_t + \\theta(B)\\varepsilon_t$, ¿qué representa el polinomio $C(B)$?",
+  answer(
+    "La función de transferencia: muestra cómo un movimiento en la variable exógena $z_t$ se transfiere a la variable endógena $Y_t$ a lo largo del tiempo. Sus coeficientes $c_i$ se denominan pesos de la función de transferencia.",
+    correct = TRUE,
+    message = "Correcto. $C(B) = c_0 + c_1B + c_2B^2 + ...$ captura el efecto contemporáneo (c₀) y los efectos retardados (c₁, c₂...) de $z_t$ sobre $Y_t$. Por eso el modelo también se llama de retrasos distribuidos: distribuye el efecto de $z_t$ en varios periodos."
+  ),
+  answer(
+    "La parte autorregresiva del modelo: recoge cómo los valores pasados de $Y_t$ influyen en su valor presente.",
+    correct = FALSE,
+    message = "La parte autorregresiva está recogida por $\\phi(B)$, no por C(B). C(B) es la función que relaciona la variable exógena $z_t$ con la endógena $Y_t$."
+  ),
+  answer(
+    "El polinomio de medias móviles que modela la estructura del error del sistema.",
+    correct = FALSE,
+    message = "La estructura del error está recogida por $\\theta(B) \\varepsilon_t$. C(B) modela la relación entre la variable exógena $z_t$ y la endógena $Y_t$."
+  ),
+  answer(
+    "La función de autocorrelación cruzada entre $Y_t$ y $z_t$.",
+    correct = FALSE,
+    message = "La función de autocorrelación cruzada es una herramienta descriptiva. C(B) es un polinomio paramétrico estimable que recoge el efecto distribuido de $z_t$ sobre $Y_t$."
+  )
+)
+```
+
+### Pregunta 11 · Supuesto de exogeneidad
+
+```{r p11, echo=FALSE}
+pregunta(
+  "¿Qué supuesto fundamental se asume sobre la variable $z_t$ en el análisis de función de transferencia?",
+  answer(
+    "Que $z_t$ es un proceso exógeno que evoluciona independientemente de la serie $Y_t$: los valores de $Y_t$ no influyen en los valores presentes ni futuros de $z_t$.",
+    correct = TRUE,
+    message = "Correcto. La exogeneidad de $z_t$ es fundamental: si $Y_t$ afectara a $z_t$ existiría endogeneidad y los estimadores serían inconsistentes. Si la causalidad es bidireccional, habría que usar un modelo VAR en lugar de una función de transferencia."
+  ),
+  answer(
+    "Que $z_t$ debe ser estrictamente positiva en todos los instantes de tiempo.",
+    correct = FALSE,
+    message = "No hay ninguna restricción de signo. El supuesto clave es la exogeneidad: $z_t$ debe evolucionar de forma independiente de $Y_t$."
+  ),
+  answer(
+    "Que $z_t$ sigue un proceso ARIMA integrado de orden 1.",
+    correct = FALSE,
+    message = "$z_t$ puede ser cualquier proceso exógeno estacionario. No tiene por qué ser integrado ni seguir ningún orden ARIMA específico."
+  ),
+  answer(
+    "Que $z_t$ y $Y_t$ tienen la misma frecuencia temporal y el mismo número de observaciones.",
+    correct = FALSE,
+    message = "Eso es un requisito técnico de los datos, no un supuesto del modelo. El supuesto fundamental del modelo es la exogeneidad de $z_t$ respecto a $Y_t$."
+  )
+)
+```
+
+---
+
+## Resumen
+
+¡Has completado el quiz del Tema 4!
+
+### Tabla resumen: tipos de variable de intervención
+
+```{r tabla_resumen, echo=FALSE}
+tabla <- data.frame(
+  Variable      = c("Impulso", "Impulso", "Escalon", "Escalon"),
+  Modelo        = c("Sin AR", "Con AR", "Sin AR", "Con AR"),
+  Efecto        = c("Transitorio puntual", "Transitorio decreciente",
+                    "Permanente constante", "Permanente creciente"),
+  Efecto_en_t0       = c("c0", "c0", "c0", "c0"),
+  Efecto_largo_plazo = c("0", "0", "c0", "$c_0 / (1 - \\sum \\phi_i)$")
+)
+knitr::kable(tabla,
+             col.names = c("Variable", "Modelo", "Tipo de efecto",
+                           "Efecto en t0", "Efecto a largo plazo"),
+             align = "c")
+```
+
+### Fórmulas clave
+
+**Media del proceso antes de la intervención** (variable escalón, $z_t = 0$):
+$$\mu = \frac{\delta}{1 - \phi_1 - \cdots - \phi_p}$$
+
+**Efecto a largo plazo** (variable escalón con parte AR):
+$$\text{ELP} = \frac{c_0}{1 - \phi_1 - \cdots - \phi_p}$$
+
+**Respuesta al impulso** (variable impulso con AR(1)):
+$$t_0: c_0 \quad;\quad t_0+1: c_0\phi_1 \quad;\quad t_0+2: c_0\phi_1^2 \quad;\quad \cdots$$
+
+**Respuesta al escalón** (variable escalón con AR(1)):
+$$t_0: c_0 \quad;\quad t_0+1: c_0(1+\phi_1) \quad;\quad t_0+2: c_0(1+\phi_1+\phi_1^2) \quad;\quad \cdots$$
+
+### Ejercicio final libre
+
+```{r ej_final, exercise=TRUE, exercise.lines=16}
+# Una cadena de supermercados registra ventas diarias de un refresco.
+# En el dia 31 se realiza un super-descuento.
+# Modelo: Yt = 100 + 0.5*Yt-1 + 60*zt + et  (variable IMPULSO)
+# donde zt = 1 si t=31, 0 en otro caso
+# (1-0.5B)^{-1} = 1 + 0.5B + 0.25B^2 + 0.125B^3 + ...
+#
+# (a) Cantidad media vendida antes del super-descuento
+# (b) Efecto en el dia 31
+# (c) Efecto en los dias 32 y 33
+# (d) Efecto a largo plazo
+
+
+```
+
+```{r ej_final-solution}
+phi   <- 0.5
+delta <- 100
+c0    <- 60
+
+# (a)
+media_antes <- delta / (1 - phi)
+cat("(a) Media antes:", media_antes, "unidades\n\n")
+
+# (b)
+cat("(b) Efecto dia 31:", c0, "unidades adicionales\n\n")
+
+# (c) Variable IMPULSO con AR: efecto decrece
+efecto_d32 <- c0 * phi
+efecto_d33 <- c0 * phi^2
+cat("(c) Efecto dia 32:", efecto_d32, "unidades adicionales\n")
+cat("    Efecto dia 33:", efecto_d33, "unidades adicionales\n\n")
+
+# (d) Variable impulso: efecto a largo plazo es 0
+cat("(d) Efecto a largo plazo: 0 unidades (impulso, efecto transitorio)\n")
+```
+
+---
+
+*Quiz generado con learnr · Econometría 3 · Universidad de Granada*

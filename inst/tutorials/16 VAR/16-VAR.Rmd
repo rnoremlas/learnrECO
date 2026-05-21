@@ -1,0 +1,674 @@
+---
+title: "Quiz — Modelos Vectoriales Autorregresivos"
+subtitle: "Econometría 3 · Tema 6: Modelos VAR"
+author: "Proyecto Learn. Universidad de Granada"
+date: "`r format(Sys.Date(), '%d de %B de %Y')`"
+output:
+  learnr::tutorial:
+    progressive: true
+    allow_skip: true
+    theme: flatly
+    reset_button: true
+runtime: shiny_prerendered
+---
+
+```{r setup, include=FALSE}
+library(learnr)
+knitr::opts_chunk$set(echo = FALSE)
+tutorial_options(exercise.timelimit = 60)
+options(tutorial.storage = "none")
+
+pregunta <- function(texto, ...) {
+  learnr::question(
+    texto,
+    ...,
+    allow_retry = TRUE,
+    random_answer_order = TRUE,
+    correct   = "¡Correcto!",
+    incorrect = "Incorrecto, inténtalo de nuevo."
+  )
+}
+```
+
+---
+
+## Introducción
+
+Este quiz evalúa tu comprensión del **Tema 6: Modelos Vectoriales Autorregresivos (VAR)**.
+
+Las preguntas están organizadas en cinco bloques:
+
+1. **Introducción y representación** — Qué es un VAR, formas de representación
+2. **Modelos VAR(1) y transformación** — Estructura, notación matricial, VAR(p) a VAR(1)
+3. **Estacionariedad** — Condición de estacionariedad, valores propios
+4. **Identificación del orden** — Criterios de selección, test de razón de verosimilitud
+5. **Descripción del modelo** — Causalidad de Granger, función impulso-respuesta
+
+> Cada pregunta incluye retroalimentación inmediata tras responder.
+
+---
+
+## Bloque 1: Introducción y representación
+
+### Pregunta 1 · Definición de modelo VAR
+
+```{r p1, echo=FALSE}
+pregunta(
+  "¿Cuál es la descripción más precisa de un modelo VAR?",
+  answer(
+    "Un modelo lineal de n ecuaciones y n variables, en el que cada variable es explicada por sus propios rezagos más los rezagos de las otras variables del sistema.",
+    correct = TRUE,
+    message = "Correcto. Esta es la definición de Sims (1980). La clave es que cada variable del sistema actúa simultáneamente como dependiente e independiente (a través de sus rezagos)."
+  ),
+  answer(
+    "Un modelo con una sola ecuación en el que la variable dependiente se explica por sus propios rezagos.",
+    correct = FALSE,
+    message = "Eso describe un modelo AR univariante, no un VAR. El VAR es multivariante: tiene n ecuaciones y n variables."
+  ),
+  answer(
+    "Un modelo en el que las variables se relacionan contemporáneamente sin incluir retardos.",
+    correct = FALSE,
+    message = "En la forma reducida del VAR, que es la que utilizaremos, NO se incluyen relaciones contemporáneas. Cada variable se explica por los retardos de todas las variables del sistema."
+  ),
+  answer(
+    "Un modelo de regresión múltiple en el que los regresores son variables exógenas.",
+    correct = FALSE,
+    message = "En un VAR los regresores son los propios retardos de las variables del sistema, no variables exógenas externas."
+  )
+)
+```
+
+### Pregunta 2 · Formas de representación
+
+```{r p2, echo=FALSE}
+pregunta(
+  "¿Cuáles son las tres formas de representar un modelo VAR y en qué se diferencian?",
+  answer(
+    "Forma reducida, recursiva y estructural; se diferencian en cómo representan las relaciones contemporáneas entre las variables.",
+    correct = TRUE,
+    message = "Exacto. En la forma reducida no se incluyen relaciones contemporáneas. En la forma recursiva sí, con una estructura triangular. En la forma estructural se imponen restricciones teóricas sobre esas relaciones."
+  ),
+  answer(
+    "Forma lineal, no lineal y semiparamétrica; se diferencian en la función de enlace utilizada.",
+    correct = FALSE,
+    message = "Esas son categorías generales de modelos econométricos, no las formas específicas de representación del VAR."
+  ),
+  answer(
+    "Forma estacionaria, integrada y cointegrada; se diferencian en el orden de integración de las variables.",
+    correct = FALSE,
+    message = "Esas categorías hacen referencia a las propiedades de las series temporales, no a las formas de representación del VAR."
+  ),
+  answer(
+    "Forma reducida, ampliada y restringida; se diferencian en el número de retardos incluidos.",
+    correct = FALSE,
+    message = "El número de retardos no define las formas de representación. La clave es cómo se tratan las relaciones contemporáneas."
+  )
+)
+```
+
+### Pregunta 3 · Forma reducida
+
+```{r p3, echo=FALSE}
+pregunta(
+  "En un modelo VAR(p) con 2 variables $X_t$ e $Y_t$ en forma reducida, ¿qué contiene la ecuación de $X_t$?",
+  answer(
+    "Los p retardos de $X_t$, los p retardos de $Y_t$, un término independiente y un error.",
+    correct = TRUE,
+    message = "Correcto. En la forma reducida, cada variable se expresa como función lineal de los retardos de TODAS las variables del sistema. No se incluyen valores contemporáneos de las otras variables."
+  ),
+  answer(
+    "Los p retardos de $X_t$ únicamente, más un error.",
+    correct = FALSE,
+    message = "Eso sería un modelo AR(p) univariante. En el VAR también entran los retardos de $Y_t$."
+  ),
+  answer(
+    "El valor contemporáneo de $Y_t$, los retardos de $X_t$ y un error.",
+    correct = FALSE,
+    message = "En la forma reducida NO se incluyen relaciones contemporáneas. Si se incluyese $Y_t$ (valor contemporáneo) necesitaríamos la forma recursiva o estructural."
+  ),
+  answer(
+    "Solo los retardos de $Y_t$ más un error, sin retardos propios de $X_t$.",
+    correct = FALSE,
+    message = "La ecuación de $X_t$ incluye tanto sus propios retardos como los retardos de $Y_t$."
+  )
+)
+```
+
+---
+
+## Bloque 2: Modelos VAR(1) y transformación
+
+### Pregunta 4 · Interpretación de coeficientes VAR(1)
+
+En un VAR(1) con dos variables, la representación matricial es:
+
+$$\begin{pmatrix} X_t \\ Y_t \end{pmatrix} = \begin{pmatrix} \delta_1 \\ \delta_2 \end{pmatrix} + \begin{pmatrix} \alpha_{11} & \beta_{11} \\ \alpha_{21} & \beta_{21} \end{pmatrix} \cdot \begin{pmatrix} X_{t-1} \\ Y_{t-1} \end{pmatrix} + \begin{pmatrix} \varepsilon_{1t} \\ \varepsilon_{2t} \end{pmatrix}$$
+
+```{r p4, echo=FALSE}
+pregunta(
+  "¿Qué mide el coeficiente $\\beta_{11}$ en el modelo VAR(1) anterior?",
+  answer(
+    "La dependencia lineal de $X_t$ con $Y_{t-1}$ en presencia de $X_{t-1}$.",
+    correct = TRUE,
+    message = "Correcto. El coeficiente $\\beta_{11}$ aparece en la primera ecuación (la de $X_t$) multiplicando a $Y_{t-1}$. Mide cuánto influye el retardo de Y en el valor presente de X, controlando por el retardo de X."
+  ),
+  answer(
+    "La dependencia lineal de $Y_t$ con $X_{t-1}$ en presencia de $Y_{t-1}$.",
+    correct = FALSE,
+    message = "Eso sería $\\alpha_{21}$, el coeficiente que aparece en la segunda ecuación (la de $Y_t$) multiplicando a $X_{t-1}$."
+  ),
+  answer(
+    "La dependencia lineal de $X_t$ con $X_{t-1}$ en presencia de $Y_{t-1}$.",
+    correct = FALSE,
+    message = "Eso sería $\\alpha_{11}$, el coeficiente que aparece en la primera ecuación multiplicando a $X_{t-1}$."
+  ),
+  answer(
+    "La correlación contemporánea entre $X_t$ e $Y_t$.",
+    correct = FALSE,
+    message = "En la forma reducida no hay relaciones contemporáneas. Todos los coeficientes de la matriz $\\Phi$ relacionan el valor presente de una variable con el retardo de otra."
+  )
+)
+```
+
+### Pregunta 5 · Transformación VAR(p) a VAR(1)
+
+```{r p5, echo=FALSE}
+pregunta(
+  "¿Para qué sirve transformar un modelo VAR(p) en un VAR(1)?",
+  answer(
+    "Para poder analizar las propiedades del modelo (estacionariedad, impulso-respuesta) de forma unificada, ya que todas las herramientas teóricas están desarrolladas para el caso VAR(1).",
+    correct = TRUE,
+    message = "Exacto. La transformación amplía el vector de variables incluyendo sus retardos, permitiendo expresar cualquier VAR(p) en la forma compacta $Z_t = δ + ΦZ_{t-1} + \\varepsilon_t$, sobre la que se aplican todos los resultados teóricos."
+  ),
+  answer(
+    "Para reducir el número de parámetros del modelo y hacerlo más parsimonioso.",
+    correct = FALSE,
+    message = "La transformación no reduce parámetros: la matriz Φ ampliada contiene exactamente los mismos coeficientes que el VAR(p) original, reorganizados."
+  ),
+  answer(
+    "Para eliminar la autocorrelación de los residuos del modelo.",
+    correct = FALSE,
+    message = "La transformación es una reescritura algebraica del modelo, no un método de corrección de autocorrelación."
+  ),
+  answer(
+    "Para convertir series no estacionarias en estacionarias mediante diferenciación.",
+    correct = FALSE,
+    message = "La diferenciación es una transformación sobre las series, no sobre el orden del modelo VAR."
+  )
+)
+```
+
+### Ejercicio · Transformación VAR(2) a VAR(1)
+
+Dado el modelo VAR(2):
+
+$$X_t = 0.5X_{t-1} + 0.1Y_{t-1} + \varepsilon_{1t}$$
+$$Y_t = 0.4X_{t-1} + 0.25X_{t-2} + 0.5Y_{t-1} + \varepsilon_{2t}$$
+
+Construye la matriz $\Phi$ de la representación VAR(1) ampliada $Z_t = \Phi Z_{t-1} + \varepsilon_t$, donde $Z_t = (X_t, Y_t, X_{t-1}, Y_{t-1})'$.
+
+```{r ejercicio_transformacion, exercise=TRUE, exercise.lines=12}
+# La matriz Phi de 4x4 tiene esta estructura:
+# Fila 1: coeficientes de Xt (ecuacion de Xt sobre Xt-1, Yt-1, Xt-2, Yt-2)
+# Fila 2: coeficientes de Yt (ecuacion de Yt sobre Xt-1, Yt-1, Xt-2, Yt-2)
+# Fila 3: identidad (Xt-1 = 1*Xt-1)
+# Fila 4: identidad (Yt-1 = 1*Yt-1)
+
+Phi <- matrix(c(
+  ___, ___, ___, ___,   # fila 1: ecuacion de Xt
+  ___, ___, ___, ___,   # fila 2: ecuacion de Yt
+  ___, ___, ___, ___,   # fila 3: identidad Xt-1
+  ___, ___, ___, ___    # fila 4: identidad Yt-1
+), nrow = 4, byrow = TRUE)
+
+print(Phi)
+```
+
+<div id="ejercicio_transformacion-hint">
+**Pista:** La ecuación de Xt tiene coeficientes (0.5, 0.1, 0, 0) sobre (Xt-1, Yt-1, Xt-2, Yt-2). La ecuación de Yt tiene (0.4, 0.5, 0.25, 0). Las filas 3 y 4 son filas de la matriz identidad: (1,0,0,0) y (0,1,0,0).
+</div>
+
+```{r ejercicio_transformacion-solution}
+Phi <- matrix(c(
+  0.5,  0.1,  0,    0,
+  0.4,  0.5,  0.25, 0,
+  1,    0,    0,    0,
+  0,    1,    0,    0
+), nrow = 4, byrow = TRUE)
+
+print(Phi)
+```
+
+---
+
+## Bloque 3: Estacionariedad
+
+### Pregunta 6 · Condición de estacionariedad
+
+```{r p6, echo=FALSE}
+pregunta(
+  "¿Cuál es la condición de estacionariedad de un modelo VAR?",
+  answer(
+    "Los módulos de todos los valores propios de la matriz $\\Phi$ deben ser estrictamente menores que 1 (estar dentro del círculo unidad).",
+    correct = TRUE,
+    message = "Correcto. Esta condición es la generalización multivariante de la condición |φ| < 1 de los modelos AR univariantes. Si algún valor propio tiene módulo ≥ 1, el proceso no es estacionario."
+  ),
+  answer(
+    "La suma de todos los coeficientes de la matriz $\\Phi$ debe ser menor que 1.",
+    correct = FALSE,
+    message = "La condición no se refiere a la suma de los coeficientes, sino a los módulos de los valores propios (autovalores) de la matriz Φ."
+  ),
+  answer(
+    "El determinante de la matriz $\\Phi$ debe ser positivo.",
+    correct = FALSE,
+    message = "Un determinante positivo no garantiza estacionariedad. La condición correcta es sobre los módulos de los valores propios."
+  ),
+  answer(
+    "Todos los elementos de la diagonal de $\\Phi$ deben estar entre -1 y 1.",
+    correct = FALSE,
+    message = "Los elementos diagonales son coeficientes individuales, no valores propios. La estacionariedad depende de los valores propios de la matriz completa."
+  )
+)
+```
+
+### Pregunta 7 · Cálculo de valores propios
+
+Dado el modelo VAR(1):
+
+$$\begin{pmatrix} X_t \\ Y_t \end{pmatrix} = \begin{pmatrix} 0.5 & 1.5 \\ 0 & -0.5 \end{pmatrix} \cdot \begin{pmatrix} X_{t-1} \\ Y_{t-1} \end{pmatrix} + \begin{pmatrix} \varepsilon_{1t} \\ \varepsilon_{2t} \end{pmatrix}$$
+
+```{r p7, echo=FALSE}
+pregunta(
+  "¿Cuáles son los valores propios de la matriz $\\Phi$ y es estacionario el modelo?",
+  answer(
+    "$\\lambda_1 = 0.5$ y $\\lambda_2 = -0.5$; el modelo es estacionario porque $|\\lambda_1| < 1$ y $|\\lambda_2| < 1$.",
+    correct = TRUE,
+    message = "Correcto. La matriz es triangular superior, por lo que los valores propios son los elementos de la diagonal: 0.5 y -0.5. Ambos tienen módulo 0.5 < 1, por lo que el modelo es estacionario."
+  ),
+  answer(
+    "$\\lambda_1 = 0.5$ y $\\lambda_2 = 1.5$; el modelo no es estacionario porque $|\\lambda_2| > 1$.",
+    correct = FALSE,
+    message = "Los valores propios de una matriz triangular son los elementos de su diagonal principal (0.5 y -0.5), no los elementos fuera de la diagonal."
+  ),
+  answer(
+    "$\\lambda_1 = 0$ y $\\lambda_2 = 1$; el modelo no es estacionario.",
+    correct = FALSE,
+    message = "Para calcular los valores propios de una matriz triangular basta leer su diagonal: en este caso son 0.5 y -0.5."
+  ),
+  answer(
+    "No se puede determinar la estacionariedad sin conocer los términos independientes $\\delta_1$ y $\\delta_2$.",
+    correct = FALSE,
+    message = "Los términos independientes afectan a la media del proceso pero no a su estacionariedad. La condición de estacionariedad depende exclusivamente de los valores propios de Φ."
+  )
+)
+```
+
+### Ejercicio · Verificar estacionariedad en R
+
+Verifica la estacionariedad del modelo VAR(1) con matriz de coeficientes $\Phi$ usando R.
+
+```{r ejercicio_estacionariedad, exercise=TRUE, exercise.lines=12}
+# Define la matriz de coeficientes del VAR(1)
+A <- matrix(c(0.5, 1.5,
+              0,  -0.5), nrow = 2, byrow = TRUE)
+
+# Calcula los valores propios
+res <- eigen(  )
+
+# Calcula los modulos de los valores propios
+modulos <- Mod(  )
+cat("Modulos de los valores propios:", modulos, "\n")
+
+# ¿Es estacionario? (todos los modulos deben ser < 1)
+cat("¿Es estacionario?", all(modulos < 1), "\n")
+```
+
+<div id="ejercicio_estacionariedad-hint">
+**Pista:** Usa `eigen(A)` para calcular los valores propios. Los valores propios están en `res$values`. El módulo se calcula con `Mod()`. Para comprobar estacionariedad usa `all(modulos < 1)`.
+</div>
+
+```{r ejercicio_estacionariedad-solution}
+A <- matrix(c(0.5, 1.5,
+              0,  -0.5), nrow = 2, byrow = TRUE)
+
+res     <- eigen(A)
+modulos <- Mod(res$values)
+cat("Modulos de los valores propios:", modulos, "\n")
+
+cat("¿Es estacionario?", all(modulos < 1), "\n")
+```
+
+---
+
+## Bloque 4: Identificación del orden
+
+### Pregunta 8 · Sobreparametrización del VAR
+
+```{r p8, echo=FALSE}
+pregunta(
+  "¿Por qué se dice que un modelo VAR está sobreparametrizado?",
+  answer(
+    "Porque tiene $n + pn^2$ parámetros, muchos de los cuales no son significativos, y los regresores pueden ser colineales.",
+    correct = TRUE,
+    message = "Correcto. A diferencia de la metodología Box-Jenkins, el VAR no es parsimonioso: incluye todos los retardos de todas las variables en cada ecuación, lo que genera un número elevado de parámetros y potencial colinealidad."
+  ),
+  answer(
+    "Porque tiene más observaciones que parámetros, lo que infla artificialmente el R².",
+    correct = FALSE,
+    message = "Tener más observaciones que parámetros es lo deseable. La sobreparametrización se refiere a tener demasiados parámetros, no demasiadas observaciones."
+  ),
+  answer(
+    "Porque las ecuaciones del VAR no pueden estimarse con OLS.",
+    correct = FALSE,
+    message = "Al contrario: cuando se usa el mismo número de retardos en todas las ecuaciones, el VAR se puede estimar ecuación a ecuación con OLS de forma eficiente."
+  ),
+  answer(
+    "Porque el VAR solo funciona bien con series no estacionarias.",
+    correct = FALSE,
+    message = "El VAR en su forma básica requiere series estacionarias. Hay extensiones (VECM) para series cointegradas."
+  )
+)
+```
+
+### Pregunta 9 · Selección del orden con criterios de información
+
+```{r tabla_p9, echo=FALSE}
+tabla <- data.frame(
+  Orden = 1:4,
+  AIC   = c(2.0749, 1.7702, 1.8080, 1.9331),
+  BIC   = c(2.3043, 2.1526, 2.3434, 2.6214),
+  HQC   = c(2.1622, 1.9158, 2.0119, 2.1952)
+)
+knitr::kable(tabla, align = "c")
+```
+
+```{r p9, echo=FALSE}
+pregunta(
+  "Según la tabla anterior, ¿qué orden (p) elegirías para el VAR?" ,
+  answer(
+    "p = 2, porque los tres criterios (AIC, BIC y HQC) presentan su valor mínimo en ese orden.",
+    correct = TRUE,
+    message = "Correcto. Los criterios de información seleccionan el modelo con el valor MENOR. En este caso AIC (1.7702), BIC (2.1526) y HQC (1.9158) son mínimos en p=2. Hay acuerdo unánime entre los tres criterios."
+  ),
+  answer(
+    "p = 1, porque es el modelo más parsimonioso.",
+    correct = FALSE,
+    message = "La parsimonia es deseable, pero no a costa de un ajuste peor. Los criterios de información ya penalizan la complejidad: si p=2 tiene menor criterio que p=1, es el orden preferido."
+  ),
+  answer(
+    "p = 4, porque más retardos siempre mejoran el ajuste.",
+    correct = FALSE,
+    message = "Más retardos mejoran el ajuste dentro de la muestra, pero los criterios de información penalizan la pérdida de grados de libertad. En p=4 todos los criterios son mayores que en p=2."
+  ),
+  answer(
+    "No se puede determinar el orden sin realizar el test de razón de verosimilitud.",
+    correct = FALSE,
+    message = "Los criterios de información son una alternativa válida y autónoma al test de razón de verosimilitud. No es necesario complementarlos con ese test."
+  )
+)
+```
+
+### Pregunta 10 · Test de razón de verosimilitud
+
+```{r p10, echo=FALSE}
+pregunta(
+  "En el test de razón de verosimilitud para seleccionar el orden del VAR, ¿cuándo se rechaza $H_0$: el orden es $p_1$?",
+  answer(
+    "Cuando el estadístico $(T - m) \\cdot \\left(\\ln|\\hat{\\Sigma}_{p_1}| - \\ln|\\hat{\\Sigma}_{p_2}|\\right)$ supera el valor crítico de una $\\chi^2_r$.",
+    correct = TRUE,
+    message = "Correcto. El estadístico compara los determinantes de las matrices de varianzas-covarianzas de los residuos bajo los dos órdenes. Si es mayor que el cuantil chi-cuadrado con r grados de libertad (donde r es la diferencia en número de parámetros), se rechaza H0 y se concluye que el orden mayor p2 es el adecuado."
+  ),
+  answer(
+    "Cuando el estadístico es menor que el valor crítico de la $\\chi^2_r$.",
+    correct = FALSE,
+    message = "La dirección es la contraria: se rechaza H0 (orden p1) cuando el estadístico es MAYOR que el valor crítico, indicando que el modelo con más retardos (p2) ajusta significativamente mejor."
+  ),
+  answer(
+    "Cuando el determinante de $\\hat{\\Sigma}_{p_1}$ es menor que el de $\\hat{\\Sigma}_{p_2}$.",
+    correct = FALSE,
+    message = "Un mayor orden p implica residuos más pequeños y por tanto un menor determinante de la matriz de varianzas. No se rechaza H0 simplemente porque un determinante sea mayor o menor."
+  ),
+  answer(
+    "Siempre que la muestra sea suficientemente grande.",
+    correct = FALSE,
+    message = "El tamaño muestral afecta a la potencia del test, pero el rechazo de H0 depende del valor del estadístico respecto al valor crítico, no del tamaño muestral per se."
+  )
+)
+```
+
+---
+
+## Bloque 5: Descripción del modelo
+
+### Pregunta 11 · Causalidad de Granger
+
+```{r p11, echo=FALSE}
+pregunta(
+  "En un VAR(p) con variables $X_t$ e $Y_t$, ¿qué significa que hay causalidad de Granger de Y hacia X?",
+  answer(
+    "Que los coeficientes $\\beta_{1j}$ (retardos de Y en la ecuación de X) son conjuntamente significativos distintos de cero.",
+    correct = TRUE,
+    message = "Correcto. La causalidad de Granger de Y hacia X se prueba con un contraste F de significación conjunta sobre los coeficientes $β_{1j}$ en la primera ecuación. Si se rechaza $H_0: β_{11}=...=β_{1p}=0$, los retardos de Y ayudan a predecir X."
+  ),
+  answer(
+    "Que $X_t$ e $Y_t$ están contemporáneamente correlacionadas.",
+    correct = FALSE,
+    message = "La correlación contemporánea es una propiedad distinta de la causalidad de Granger. Esta última se refiere a la utilidad predictiva de los RETARDOS de una variable sobre otra."
+  ),
+  answer(
+    "Que el coeficiente $\\alpha_{21}$ (primer retardo de X en la ecuación de Y) es significativo.",
+    correct = FALSE,
+    message = "Eso sería evidencia de causalidad de X hacia Y (retardos de X en la ecuación de Y), no de Y hacia X."
+  ),
+  answer(
+    "Que Y precede temporalmente a X en todos los periodos de la muestra.",
+    correct = FALSE,
+    message = "La causalidad de Granger es un concepto estadístico de utilidad predictiva, no de precedencia temporal simple."
+  )
+)
+```
+
+### Pregunta 12 · Tipos de causalidad de Granger
+
+```{r p12, echo=FALSE}
+pregunta(
+  "En un VAR(p) con $X_t$ e $Y_t$, se obtiene que los coeficientes $\\alpha_{2j}$ (j=1,...,p) son significativos pero los $\\beta_{1j}$ no lo son. ¿Qué se concluye?",
+  answer(
+    "Hay causalidad de Granger de X hacia Y, pero no de Y hacia X.",
+    correct = TRUE,
+    message = "Correcto. Los $α_{2j}$ son los coeficientes de los retardos de X en la ecuación de Y: si son significativos, X 'Granger-causa' Y. Los $β_{1j}$ son los retardos de Y en la ecuación de X: si no son significativos, Y no 'Granger-causa' X. La causalidad es unidireccional de X hacia Y."
+  ),
+  answer(
+    "Hay causalidad de Granger bidireccional entre X e Y.",
+    correct = FALSE,
+    message = "La causalidad bidireccional requeriría que ambos conjuntos de coeficientes ($α_{2j}$ y $β_{1j}$) fueran significativos."
+  ),
+  answer(
+    "No hay ninguna relación de causalidad de Granger.",
+    correct = FALSE,
+    message = "La ausencia de causalidad requeriría que NINGUNO de los dos conjuntos de coeficientes fuera significativo. Aquí $α_{2j}$ sí lo son."
+  ),
+  answer(
+    "Hay causalidad de Granger de Y hacia X, pero no de X hacia Y.",
+    correct = FALSE,
+    message = "Los $α_{2j}$ son coeficientes de X en la ecuación de Y. Su significatividad indica que X Granger-causa Y, no al revés."
+  )
+)
+```
+
+### Pregunta 13 · Estadístico F de causalidad de Granger
+
+```{r p13, echo=FALSE}
+pregunta(
+  "Se tiene un VAR(2) con 2 variables estimado con 54 observaciones y término independiente. Se quiere contrastar la causalidad de Granger de X sobre Y. ¿Cuáles son los grados de libertad del estadístico F?",
+  answer(
+    "$F_{2,\\,49}$: numerador q = 2 (número de retardos de X en la ecuación de Y), denominador n - k = 54 - 5 = 49.",
+    correct = TRUE,
+    message = "Correcto. En la ecuación de Y del VAR(2) hay k=5 parámetros: 1 intercepto + 2 retardos de X + 2 retardos de Y. El contraste impone q=2 restricciones (los coeficientes de los retardos de X a cero). Los grados de libertad del denominador son n-k = 54-5 = 49."
+  ),
+  answer(
+    "$F_{4,\\,49}$: numerador q = 4 (dos variables por dos retardos).",
+    correct = FALSE,
+    message = "El contraste de causalidad de X sobre Y solo restringe los coeficientes de X en la ecuación de Y, que son 2 (uno por cada retardo). No se incluyen los coeficientes de Y."
+  ),
+  answer(
+    "$F_{2,\\,54}$: el denominador usa directamente el tamaño muestral.",
+    correct = FALSE,
+    message = "El denominador del estadístico F es n-k, donde k es el número de parámetros del modelo NO restringido. En este caso k=5, así que el denominador es 54-5=49."
+  ),
+  answer(
+    "$F_{1,\\,49}$: solo hay un coeficiente de X en la ecuación de Y.",
+    correct = FALSE,
+    message = "En un VAR(2) hay 2 retardos de cada variable, por lo que hay 2 coeficientes de X en la ecuación de Y (el retardo 1 y el retardo 2). Por tanto q=2."
+  )
+)
+```
+
+### Pregunta 14 · Función impulso-respuesta
+
+```{r p14, echo=FALSE}
+pregunta(
+  "¿Cuál es la diferencia entre un impulso de 1 unidad y un impulso de 1 desviación estándar en la función impulso-respuesta?",
+  answer(
+    "El impulso de 1 unidad aplica un shock en las unidades originales de la variable; el de 1 desviación estándar normaliza el shock según la variabilidad histórica de la variable, permitiendo comparar shocks entre variables con distintas escalas.",
+    correct = TRUE,
+    message = "Correcto. El impulso de 1 desviación estándar es más adecuado para comparar el impacto relativo de shocks en variables que están en unidades muy diferentes (por ejemplo, PIB en miles de millones frente a inflación en porcentaje)."
+  ),
+  answer(
+    "El impulso de 1 unidad es para variables estacionarias y el de 1 desviación estándar para variables no estacionarias.",
+    correct = FALSE,
+    message = "Ambos tipos de impulso pueden aplicarse a variables estacionarias. La diferencia es de escala e interpretabilidad, no de aplicabilidad según la estacionariedad."
+  ),
+  answer(
+    "El impulso de 1 desviación estándar produce siempre efectos más grandes que el de 1 unidad.",
+    correct = FALSE,
+    message = "Depende de la magnitud de la desviación estándar. Si la desviación estándar de los residuos es menor que 1, el impulso de 1 desviación estándar produce efectos más pequeños."
+  ),
+  answer(
+    "No hay diferencia práctica: ambos producen los mismos resultados una vez normalizados.",
+    correct = FALSE,
+    message = "Sí hay diferencia: el impulso de 1 unidad es más intuitivo cuando las variables tienen escalas similares, mientras que el de 1 desviación estándar permite comparar entre variables con escalas distintas."
+  )
+)
+```
+
+### Ejercicio · Función impulso-respuesta manual
+
+Dado el VAR(1):
+
+$$\begin{pmatrix} C_t \\ I_t \end{pmatrix} = \begin{pmatrix} -0.205 & 0.240 \\ 0.280 & -0.075 \end{pmatrix} \cdot \begin{pmatrix} C_{t-1} \\ I_{t-1} \end{pmatrix} + \begin{pmatrix} \varepsilon_{1t} \\ \varepsilon_{2t} \end{pmatrix}$$
+
+Calcula la respuesta al impulso $\varepsilon_{1t} = 1$ en los instantes $t$, $t+1$ y $t+2$.
+
+```{r ejercicio_irf, exercise=TRUE, exercise.lines=20}
+Phi <- matrix(c(-0.205,  0.240,
+                 0.280, -0.075), nrow = 2, byrow = TRUE)
+
+# Instante t: el impulso ocurre ahora (estado previo = 0)
+z0    <- c(0, 0)      # estado en t-1 (antes del shock)
+shock <- c(1, 0)      # impulso en la primera variable
+
+zt    <- Phi %*% z0 + shock
+cat("Respuesta en t:  ", round(zt, 4), "\n")
+
+# Instante t+1: el impulso ya no esta presente
+zt1 <- Phi %*% ___ + c(0, 0)
+cat("Respuesta en t+1:", round(zt1, 4), "\n")
+
+# Instante t+2
+zt2 <- Phi %*% ___ + c(0, 0)
+cat("Respuesta en t+2:", round(zt2, 4), "\n")
+```
+
+<div id="ejercicio_irf-hint">
+**Pista:** En t+1 el sistema evoluciona a partir de zt (sin nuevo shock). En t+2 evoluciona desde zt1. Usa `Phi %*% zt` y `Phi %*% zt1`.
+</div>
+
+```{r ejercicio_irf-solution}
+Phi <- matrix(c(-0.205,  0.240,
+                 0.280, -0.075), nrow = 2, byrow = TRUE)
+
+z0    <- c(0, 0)
+shock <- c(1, 0)
+
+zt  <- Phi %*% z0 + shock
+cat("Respuesta en t:  ", round(zt, 4), "\n")
+
+zt1 <- Phi %*% zt + c(0, 0)
+cat("Respuesta en t+1:", round(zt1, 4), "\n")
+
+zt2 <- Phi %*% zt1 + c(0, 0)
+cat("Respuesta en t+2:", round(zt2, 4), "\n")
+
+# Resultado esperado:
+# t:   C=1,      I=0
+# t+1: C=-0.205, I=0.280
+# t+2: C=0.109,  I=-0.078
+```
+
+---
+
+## Resumen
+
+¡Has completado el quiz del Tema 6!
+
+### Fórmulas y conceptos clave
+
+**Modelo VAR(p) con 2 variables (forma reducida)**
+
+$$X_t = \delta_1 + \sum_{j=1}^{p}\alpha_{1j}X_{t-j} + \sum_{j=1}^{p}\beta_{1j}Y_{t-j} + \varepsilon_{1t}$$
+$$Y_t = \delta_2 + \sum_{j=1}^{p}\alpha_{2j}X_{t-j} + \sum_{j=1}^{p}\beta_{2j}Y_{t-j} + \varepsilon_{2t}$$
+
+**Número de parámetros:** $n + pn^2$ (con n variables y p retardos)
+
+**Estacionariedad:** todos los módulos de los valores propios de $\Phi$ deben ser $< 1$
+
+**Selección del orden p:** criterios AIC, BIC, HQC (elegir el mínimo) o test de razón de verosimilitud
+
+**Causalidad de Granger:**
+
+| Resultado del contraste F | Conclusión |
+|---|---|
+| Solo $\beta_{1j}$ significativos | Y Granger-causa X |
+| Solo $\alpha_{2j}$ significativos | X Granger-causa Y |
+| Ambos significativos | Causalidad bidireccional |
+| Ninguno significativo | Sin causalidad de Granger |
+
+**Función impulso-respuesta:** $Z_{t+h} = \Phi^h \cdot \text{shock}$ (sin nuevos shocks a partir de $t+1$)
+
+### Ejercicio final libre
+
+```{r ejercicio_final, exercise=TRUE, exercise.lines=12}
+# Dado el VAR(1):
+# Xt = 0.3*Xt-1 + 0.6*Yt-1 + e1t
+# Yt = 0.1*Xt-1 + 0.4*Yt-1 + e2t
+#
+# 1. ¿Es estacionario?
+# 2. Calcula la respuesta al impulso e2t=1 en t, t+1 y t+2
+
+
+```
+
+```{r ejercicio_final-solution}
+Phi <- matrix(c(0.3, 0.6,
+                0.1, 0.4), nrow = 2, byrow = TRUE)
+
+# 1. Estacionariedad
+modulos <- Mod(eigen(Phi)$values)
+cat("Modulos valores propios:", round(modulos, 4), "\n")
+cat("¿Estacionario?", all(modulos < 1), "\n\n")
+
+# 2. Impulso-respuesta (shock en segunda variable)
+shock <- c(0, 1)
+zt    <- Phi %*% c(0,0) + shock
+zt1   <- Phi %*% zt
+zt2   <- Phi %*% zt1
+
+cat("Respuesta en t:  ", round(zt,  4), "\n")
+cat("Respuesta en t+1:", round(zt1, 4), "\n")
+cat("Respuesta en t+2:", round(zt2, 4), "\n")
+```
+
+---
+
+*Quiz generado con learnr · Econometría 3 · Universidad de Granada*

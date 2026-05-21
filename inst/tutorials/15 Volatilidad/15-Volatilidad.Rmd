@@ -1,0 +1,601 @@
+---
+title: "Quiz — Modelos de Volatilidad Estocástica"
+subtitle: "Econometría 3 · Tema 5: ARCH y GARCH"
+author: "Proyecto Learn. Universidad de Granada"
+date: "`r format(Sys.Date(), '%d de %B de %Y')`"
+output:
+  learnr::tutorial:
+    progressive: true
+    allow_skip: true
+    theme: flatly
+    reset_button: true
+runtime: shiny_prerendered
+---
+
+```{r setup, include=FALSE}
+library(learnr)
+knitr::opts_chunk$set(echo = FALSE)
+tutorial_options(exercise.timelimit = 60)
+options(tutorial.storage="none")
+
+pregunta <- function(texto, ...) {
+  learnr::question(
+    texto,
+    ...,
+    allow_retry = TRUE,
+    random_answer_order = TRUE,
+    correct   = "¡Correcto!",
+    incorrect = "Incorrecto, inténtalo de nuevo."
+  )
+}
+```
+
+---
+
+## Introducción
+
+Este quiz evalúa tu comprensión del **Tema 5: Modelos de volatilidad estocástica** (ARCH y GARCH).
+
+Las preguntas están organizadas en cuatro bloques:
+
+1. **Conceptos fundamentales** — Volatilidad, heterocedasticidad condicional
+2. **Modelo ARCH** — Estructura formal, propiedades, condiciones
+3. **Modelo GARCH** — Generalización, parámetros, estacionariedad
+4. **Identificación** — Detección de estructura ARCH, test de McLeod-Li
+
+> Cada pregunta incluye retroalimentación inmediata y una explicación detallada tras responder.
+
+---
+
+## Bloque 1: Conceptos fundamentales
+
+### Pregunta 1 · Definición de volatilidad
+
+```{r p1, echo=FALSE}
+pregunta(
+  "¿Cuál de las siguientes afirmaciones describe mejor el concepto de volatilidad en series financieras?",
+  answer(
+    "La varianza marginal (no condicionada) de la serie, que siempre es constante en series estacionarias.",
+    correct = FALSE,
+    message = "La varianza marginal es constante, pero eso no es volatilidad. La volatilidad hace referencia a la dinámica a corto plazo, no a la varianza a largo plazo."
+  ),
+  answer(
+    "Las variaciones bruscas e irregulares en una serie temporal, cuya intensidad tiende a agruparse en el tiempo.",
+    correct = TRUE,
+    message = "Exacto. La volatilidad se refiere a episodios de variabilidad intensa que se agrupan: tras un shock grande, la variabilidad permanece alta durante cierto tiempo antes de volver a la normalidad."
+  ),
+  answer(
+    "La autocorrelacion de primer orden de la serie financiera.",
+    correct = FALSE,
+    message = "La autocorrelacion mide la relacion lineal entre observaciones, no la variabilidad de la serie."
+  ),
+  answer(
+    "La diferencia entre el valor maximo y minimo de la serie en un periodo dado.",
+    correct = FALSE,
+    message = "Eso seria el rango, una medida descriptiva simple que no captura la dinamica temporal de la variabilidad."
+  )
+)
+```
+
+### Pregunta 2 · Limitacion de los modelos ARMA
+
+```{r p2, echo=FALSE}
+pregunta(
+  "¿Por que los modelos ARMA convencionales son insuficientes para modelizar series financieras con volatilidad?",
+  answer(
+    "Porque los modelos ARMA no pueden capturar la autocorrelacion de la serie.",
+    correct = FALSE,
+    message = "Al contrario: los modelos ARMA estan disenados precisamente para capturar la autocorrelacion."
+  ),
+  answer(
+    "Porque en los modelos ARMA tanto la varianza marginal como la condicional se suponen constantes (homocedasticidad), supuesto inapropiado cuando existe volatilidad.",
+    correct = TRUE,
+    message = "Correcto. En presencia de volatilidad, la varianza condicional no es constante: depende del comportamiento pasado. Los modelos ARMA no recogen este fenomeno al imponer homocedasticidad."
+  ),
+  answer(
+    "Porque los modelos ARMA solo pueden aplicarse a series diarias, no semanales.",
+    correct = FALSE,
+    message = "Los modelos ARMA no tienen restricciones sobre la frecuencia de los datos."
+  ),
+  answer(
+    "Porque los modelos ARMA requieren normalidad estricta de los errores.",
+    correct = FALSE,
+    message = "Aunque la normalidad facilita la estimacion, los modelos ARMA no la requieren estrictamente."
+  )
+)
+```
+
+### Pregunta 3 · Propiedades de la varianza en series financieras
+
+```{r p3, echo=FALSE}
+pregunta(
+  "¿Cuales de las siguientes son propiedades caracteristicas de la varianza en series financieras? (Selecciona todas las correctas)",
+  answer(
+    "Comportamiento autorregresivo: la variabilidad actual depende del pasado reciente.",
+    correct = TRUE,
+    message = "Si. Esta es la base del modelo ARCH: la varianza condicional depende de los shocks pasados."
+  ),
+  answer(
+    "Contagio: los periodos de alta volatilidad tienden a mantenerse en el tiempo.",
+    correct = TRUE,
+    message = "Si. Este fenomeno de persistencia es uno de los hechos estilizados mas documentados en finanzas."
+  ),
+  answer(
+    "Asimetria: las caidas son mas intensas y bruscas que las subidas.",
+    correct = TRUE,
+    message = "Si. Los mercados financieros tienden a caer mas rapido de lo que suben, fenomeno llamado efecto leverage."
+  ),
+  answer(
+    "La varianza marginal es siempre creciente en el tiempo.",
+    correct = FALSE,
+    message = "No. La varianza marginal es constante en series estacionarias. Es la varianza condicional la que fluctua a corto plazo."
+  )
+)
+```
+
+---
+
+## Bloque 2: Modelo ARCH
+
+### Pregunta 4 · Estructura del modelo ARCH(1)
+
+```{r p4, echo=FALSE}
+pregunta(
+  "El modelo ARCH(1) esta definido por dos ecuaciones. ¿Cual es la ecuacion correcta de la varianza? (sabiendo que $v_t$ es un ruido blanco con varianza 1",
+  answer(
+    "$\\varepsilon_t = v_t  \\sqrt{a_0 + a_1 \\varepsilon_{t-1}^2}$",
+    correct = TRUE,
+    message = "Correcto. La especificacion multiplicativa con raiz cuadrada garantiza que $\\varepsilon_t$ tenga la misma escala que la variable original y que la varianza condicional sea siempre positiva."
+  ),
+  answer(
+    "$\\varepsilon_t = a_0 + a_1 \\varepsilon_{t-1} + v_t$",
+    correct = FALSE,
+    message = "Esta es la forma de un modelo AR(1) para la media, no para la varianza."
+  ),
+  answer(
+    "$\\varepsilon_t^2 = a_0 + a_1 \\varepsilon_{t-1} + v_t$",
+    correct = FALSE,
+    message = "La ecuacion para el cuadrado de los errores usa $\\varepsilon_{t-1}^2$ (el cuadrado del retardo), no $\\varepsilon_{t-1}$."
+  ),
+  answer(
+    "$\\varepsilon_t = v_t  (a_0 + a_1 \\varepsilon_{t-1}^2)$",
+    correct = FALSE,
+    message = "Falta la raiz cuadrada. Sin ella, $\\varepsilon_t$ estaria en unidades cuadraticas y la interpretacion seria incorrecta."
+  )
+)
+```
+
+### Pregunta 5 · Condiciones de los parametros
+
+```{r p5, echo=FALSE}
+pregunta(
+  "¿Que condiciones deben cumplir $a_0$ y $a_1$ en un ARCH(1) para que las varianzas marginal y condicionada sean positivas y finitas?",
+  answer(
+    "$a_0 > 0$ y $0 \\leq a_1 < 1$",
+    correct = TRUE,
+    message = "Correcto. La varianza marginal es $\\frac{a_0}{1-a_1}$, para que sea positiva necesitamos $a_0 > 0$; para que sea finita, el denominador debe ser positivo: $1-a_1 > 0$, es decir, $a_1 < 1$. La varianza condicionada es $a_0+a_1 \\varepsilon_{t-1}^2$, para que sea positiva los dos parámetros deben ser positivos"
+  ),
+  answer(
+    "$a_0 > 0$ y $a_1 > 1$",
+    correct = FALSE,
+    message = "Si $a_1 > 1$, el denominador $1-a_1$ es negativo y la varianza marginal $\\frac{a_0}{1-a_1}$ seria negativa: el proceso no seria estacionario."
+  ),
+  answer(
+    "$a_0 \\geq 0$ y $0 < a_1 < 1$",
+    correct = FALSE,
+    message = "Si $a_0 = 0$, la varianza marginal $\\frac{a_0}{1-a_1}$ seria cero. Se requiere estrictamente $a_0 > 0$."
+  ),
+  answer(
+    "No hay restricciones: cualquier valor real es valido.",
+    correct = FALSE,
+    message = "Sin restricciones, la varianza podria ser negativa o infinita, lo que carece de sentido."
+  )
+)
+```
+
+### Pregunta 6 · Varianza marginal vs. condicional
+
+```{r p6, echo=FALSE}
+pregunta(
+  "¿Cual es la diferencia fundamental entre la varianza marginal y la varianza condicional en un modelo ARCH(1)?",
+  answer(
+    "La varianza marginal es constante $\\left( \\frac{a_0}{1-a_1} \\right)$; la varianza condicional $h_t = a_0 + a_1 \\varepsilon_{t-1}^2$ varia segun el shock del periodo anterior.",
+    correct = TRUE,
+    message = "Exacto. Esta es la distincion clave: a largo plazo la varianza es constante (estacionariedad), pero a corto plazo la varianza condicional fluctua segun los shocks recientes. El modelo ARCH captura precisamente esta dinamica."
+  ),
+  answer(
+    "La varianza marginal depende de $\\varepsilon_{t-1}^2$; la condicional es siempre constante.",
+    correct = FALSE,
+    message = "Es al reves: la marginal es constante y la condicional depende del pasado."
+  ),
+  answer(
+    "Ambas son identicas en series estacionarias.",
+    correct = FALSE,
+    message = "Aunque la varianza marginal sea constante en una serie estacionaria, la varianza condicional sigue dependiendo del pasado en cada periodo concreto."
+  ),
+  answer(
+    "La varianza condicional solo existe en series no estacionarias.",
+    correct = FALSE,
+    message = "La varianza condicional existe siempre. En un modelo ARCH estacionario coexisten una varianza marginal constante y una varianza condicional dinamica."
+  )
+)
+```
+
+### Pregunta 7 · Incorrelacion vs. independencia
+
+```{r p7, echo=FALSE}
+pregunta(
+  "Los errores de un modelo ARCH son incorrelados pero no independientes. ¿Que significa esto?",
+  answer(
+    "Que los errores tienen media cero pero varianza distinta de uno.",
+    correct = FALSE,
+    message = "Eso describe propiedades de la distribucion, no la relacion entre incorrelacion e independencia."
+  ),
+  answer(
+    "Que la incorrelacion (ausencia de relacion lineal, $E[\\varepsilon_t \\varepsilon_{t-j}]=0$) no implica independencia: existe relacion no lineal entre $\\varepsilon_t$ y sus retardos, por ejemplo cuadratica ($\\varepsilon_t^2$ correlacionado con $\\varepsilon_{t-j}^2$).",
+    correct = TRUE,
+    message = "Exacto. La incorrelacion solo descarta la relacion lineal. En ARCH, los cuadrados de los errores estan correlacionados. Por eso $\\varepsilon_t$ sigue siendo ruido blanco (media cero, varianza constante, incorrelado) aunque no sea independiente."
+  ),
+  answer(
+    "Que el modelo ARCH esta mal especificado si los errores no son independientes.",
+    correct = FALSE,
+    message = "La no independencia es precisamente lo que el modelo ARCH pretende capturar, no un defecto."
+  ),
+  answer(
+    "Que los errores ARCH siguen una distribucion t de Student.",
+    correct = FALSE,
+    message = "La distribucion de los errores es una eleccion de modelizacion separada e independiente de la estructura ARCH."
+  )
+)
+```
+
+### Ejercicio · Varianza marginal ARCH(1)
+
+Dado un modelo ARCH(1) con $\alpha_0 = 0.004$ y $\alpha_1 = 0.30$, calcula la varianza marginal usando la fórmula:
+
+$$\text{Var}(\varepsilon_t) = \frac{\alpha_0}{1 - \alpha_1}$$
+
+```{r calc_arch, exercise=TRUE, exercise.lines=6}
+alpha0 <- 0.004
+alpha1 <- 0.30
+
+# Calcula la varianza marginal
+var_marginal <- 
+
+cat("Varianza marginal:", round(var_marginal, 6))
+```
+
+<div id="calc_arch-hint">
+**Pista:** La formula es `alpha0 / (1 - alpha1)`. Con estos valores: 0.004 / (1 - 0.30) = 0.004 / 0.70.
+</div>
+
+```{r calc_arch-solution}
+alpha0 <- 0.004
+alpha1 <- 0.30
+
+var_marginal <- alpha0 / (1 - alpha1)
+
+cat("Varianza marginal:", round(var_marginal, 6))
+```
+
+---
+
+## Bloque 3: Modelo GARCH
+
+### Pregunta 8 · Motivacion del modelo GARCH
+
+```{r p8, echo=FALSE}
+pregunta(
+  "¿Cual es la principal ventaja del modelo GARCH(p,q) frente a un ARCH(q) con muchos retardos?",
+  answer(
+    "El modelo GARCH elimina la necesidad de estimar una ecuacion de la media.",
+    correct = FALSE,
+    message = "Tanto ARCH como GARCH requieren una ecuacion de la media (habitualmente un modelo ARMA)."
+  ),
+  answer(
+    "El modelo GARCH es mas parsimonioso: añade p retardos de la propia varianza condicional $h_t$, logrando capturar la persistencia de la volatilidad con muchos menos parametros.",
+    correct = TRUE,
+    message = "Correcto. Bollerslev (1986) demostro que un ARCH con muchos parametros puede representarse mediante un GARCH mas sencillo. Los terminos $b_j h_{t-j}$ capturan la persistencia de la volatilidad de forma compacta."
+  ),
+  answer(
+    "El modelo GARCH garantiza que todos los parametros sean positivos automaticamente.",
+    correct = FALSE,
+    message = "Las condiciones de positividad siguen siendo restricciones que deben imponerse en la estimacion."
+  ),
+  answer(
+    "El modelo GARCH solo puede aplicarse a datos de alta frecuencia.",
+    correct = FALSE,
+    message = "Los modelos GARCH pueden aplicarse a cualquier frecuencia temporal: diaria, semanal, mensual, etc."
+  )
+)
+```
+
+### Pregunta 9 · Ecuacion de la varianza GARCH(1,1)
+
+```{r p9, echo=FALSE}
+pregunta(
+  "La ecuacion de la varianza condicional de un modelo GARCH(1,1) es:",
+  answer(
+    "$h_t = a_0 + a_1 \\varepsilon_{t-1}^2 + b_1 h_{t-1}$",
+    correct = TRUE,
+    message = "Correcto. En el GARCH(1,1), la varianza condicional $h_t$ depende de: (1) la constante $a_0$, (2) el cuadrado del shock del periodo anterior $a_1 \\varepsilon_{t-1}^2$, y (3) la varianza condicional del periodo anterior $b_1 h_{t-1}$."
+  ),
+  answer(
+    "$h_t = a_0 + a_1 \\varepsilon_{t-1} + b_1 h_{t-1}$",
+    correct = FALSE,
+    message = "Falta elevar al cuadrado: debe ser $\\varepsilon_{t-1}^2$, no $\\varepsilon_{t-1}$. La varianza siempre trabaja con cuadrados."
+  ),
+  answer(
+    "$h_t = a_0 + a_1 h_{t-1} + b_1 \\varepsilon_{t-1}^2$",
+    correct = FALSE,
+    message = "Los coeficientes estan intercambiados: $a_1$ multiplica al shock al cuadrado y $b_1$ a la varianza retardada, no al reves."
+  ),
+  answer(
+    "$\\varepsilon_t = a_0 + a_1 \\varepsilon_{t-1}^2 + b_1 h_{t-1} + v_t$",
+    correct = FALSE,
+    message = "La ecuacion correcta modela $h_t$ (la varianza condicional), no $\\varepsilon_t$ directamente."
+  )
+)
+```
+
+### Pregunta 10 · Condicion de estacionariedad GARCH(p,q)
+
+```{r p10, echo=FALSE}
+pregunta(
+  "¿Cual es la condicion de estacionariedad de covarianza para un modelo GARCH(p,q)?",
+  answer(
+    "$\\sum_{i=1}^{q} a_i < 1$  (solo los coeficientes ARCH)",
+    correct = FALSE,
+    message = "Esta es la condicion para ARCH(q). En GARCH hay que incluir tambien los coeficientes $b_j$."
+  ),
+  answer(
+    "$\\sum_{i=1}^{q} a_i + \\sum_{j=1}^{p} b_j < 1$  (suma de todos los coeficientes ARCH y GARCH)",
+    correct = TRUE,
+    message = "Correcto. La condicion de estacionariedad del GARCH(p,q) exige que la suma de todos los coeficientes $a_i$ y $b_j$ sea estrictamente menor que 1. Esto garantiza que la varianza marginal sea finita y positiva."
+  ),
+  answer(
+    "$\\sum_{j=1}^{p} b_j  < 1$  (solo los coeficientes GARCH)",
+    correct = FALSE,
+    message = "Solo considerar los $b_j$ es insuficiente: hay que incluir tambien los $a_i$."
+  ),
+  answer(
+    "$a_0 > 0$ y todos los demas parametros positivos.",
+    correct = FALSE,
+    message = "La positividad de los parametros garantiza que la varianza sea positiva, pero no que sea finita (estacionariedad)."
+  )
+)
+```
+
+### Ejercicio · Verificacion GARCH(1,1)
+
+Verifica si el modelo $h_t = 0.002 + 0.15\,\varepsilon_{t-1}^2 + 0.80\,h_{t-1}$ es estacionario y calcula su varianza marginal.
+
+```{r calc_garch, exercise=TRUE, exercise.lines=12}
+alpha0 <- 0.002
+alpha1 <- 0.15
+beta1  <- 0.80
+
+# 1. Verifica la condicion de estacionariedad
+suma <- 
+cat("Suma a1 + b1 =", suma, "\n")
+cat("¿Es estacionario?", suma < 1, "\n\n")
+
+# 2. Calcula la varianza marginal
+var_marginal <- 
+cat("Varianza marginal:", round(var_marginal, 6), "\n")
+```
+
+<div id="calc_garch-hint">
+**Pista:** La suma es `alpha1 + beta1`. La varianza marginal es `alpha0 / (1 - alpha1 - beta1)`.
+</div>
+
+```{r calc_garch-solution}
+alpha0 <- 0.002
+alpha1 <- 0.15
+beta1  <- 0.80
+
+suma <- alpha1 + beta1
+cat("Suma a1 + b1 =", suma, "\n")
+cat("¿Es estacionario?", suma < 1, "\n\n")
+
+var_marginal <- alpha0 / (1 - alpha1 - beta1)
+cat("Varianza marginal:", round(var_marginal, 6), "\n")
+```
+
+---
+
+## Bloque 4: Identificacion de estructura ARCH
+
+### Pregunta 11 · Procedimiento de deteccion
+
+```{r p11, echo=FALSE}
+pregunta(
+  "Para detectar estructura ARCH en los residuos de un modelo ARMA, ¿qué gráfico debes examinar en primer lugar?",
+  answer(
+    "La funcion de autocorrelacion simple (FAC) de los residuos $\\varepsilon_t$.",
+    correct = FALSE,
+    message = "La FAC de los residuos $\\varepsilon_t$ detecta mala especificacion de la media (autocorrelacion lineal residual). Para detectar ARCH hay que mirar los residuos al cuadrados."
+  ),
+  answer(
+    "La funcion de autocorrelacion simple (FAC) de los residuos al cuadrado $\\varepsilon_t^2$.",
+    correct = TRUE,
+    message = "Correcto. Los errores ARCH son incorrelados (FAC de $\\varepsilon_t$ plana) pero no independientes: la FAC de $\\varepsilon_t^2$ muestra autocorrelacion significativa, señal de estructura ARCH."
+  ),
+  answer(
+    "El histograma de los residuos para verificar normalidad.",
+    correct = FALSE,
+    message = "El histograma informa sobre la distribucion de los residuos, no sobre la dinamica de su varianza."
+  ),
+  answer(
+    "El grafico de dispersion de $Y_t$ frente a $Y_{t-1}$.",
+    correct = FALSE,
+    message = "Ese grafico sirve para explorar la relacion lineal en la media, no la estructura de la varianza."
+  )
+)
+```
+
+### Pregunta 12 · Test de McLeod-Li
+
+```{r p12, echo=FALSE}
+pregunta(
+  "En el test de McLeod-Li se regresa el cuadrado de los residuos sobre q de sus propios retardos. ¿Que indica rechazar $H_0: a_1 = ... = a_q = 0$?",
+  answer(
+    "Que el modelo ARMA de la media esta mal especificado y debe re-estimarse.",
+    correct = FALSE,
+    message = "Un mal ajuste de la media se detectaria con la FAC de los residuos $\\varepsilon_t$, no de $\\varepsilon_t^2$."
+  ),
+  answer(
+    "Que no hay estructura ARCH en los errores y el modelo es adecuado.",
+    correct = FALSE,
+    message = "Es justamente lo contrario: rechazar $H_0$ indica que SI hay estructura ARCH."
+  ),
+  answer(
+    "Que existe estructura ARCH en los errores: los residuos al cuadrado presentan autocorrelacion significativa, por lo que conviene especificar un modelo GARCH.",
+    correct = TRUE,
+    message = "Correcto. Rechazar $H_0$ (usando el estadistico $\\chi^2 = T R_{aux}^2 > \\chi_q^2(1-\\alpha))$ indica que los $a_i$ son conjuntamente distintos de cero: hay dependencia cuadratica en los residuos, es decir, estructura ARCH."
+  ),
+  answer(
+    "Que la serie tiene raices unitarias y no es estacionaria.",
+    correct = FALSE,
+    message = "La presencia de raices unitarias se analiza con tests especificos como el test aumentado de Dickey-Fuller, no con el test de McLeod-Li."
+  )
+)
+```
+
+### Pregunta 13 · Estadistico del test
+
+```{r p13, echo=FALSE}
+pregunta(
+  "El estadistico del test de McLeod-Li es $\\chi^2 = T R_{aux}^2$. ¿Cómo se toma la decisión de rechazo?",
+  answer(
+    "Se rechaza $H_0$ si $\\chi^2 = T R_{aux}^2 > \\chi_q^2(1-\\alpha)$, donde q es el numero de retardos de la regresion auxiliar.",
+    correct = TRUE,
+    message = "Correcto. El estadistico sigue asintoticamente una distribucion chi-cuadrado con q grados de libertad bajo $H_0$. Si el valor experimental supera el valor critico al nivel $\\alpha$, rechazamos la hipotesis de ausencia de estructura ARCH."
+  ),
+  answer(
+    "Se rechaza $H_0$ si $R_{aux}^2 > 0.5$, independientemente del tamaño muestral.",
+    correct = FALSE,
+    message = "El umbral no es 0.5 ni es independiente de T: el estadistico correcto incorpora T como factor multiplicativo."
+  ),
+  answer(
+    "Se rechaza $H_0$ si $\\chi^2 = T R_{aux}^2 < \\chi_q^2(1-\\alpha)$.",
+    correct = FALSE,
+    message = "La direccion es la contraria: se rechaza cuando el estadistico es mayor que el valor critico."
+  ),
+  answer(
+    "Se rechaza $H_0$ si el p-valor es mayor que el nivel de significacion $\\alpha$.",
+    correct = FALSE,
+    message = "Al contrario: se rechaza $H_0$ cuando el p-valor es menor que $\\alpha$."
+  )
+)
+```
+
+### Ejercicio · Test de McLeod-Li en R
+
+Aplica el test de McLeod-Li a residuos simulados con estructura ARCH(1) y concluye si hay evidencia de heterocedasticidad condicional.
+
+```{r test_mcleod, exercise=TRUE, exercise.lines=22}
+set.seed(42)
+
+# Simulamos residuos con estructura ARCH(1): alpha0=0.01, alpha1=0.6
+n   <- 300
+eps <- numeric(n)
+h   <- numeric(n)
+h[1]   <- 0.01 / (1 - 0.6)
+eps[1] <- rnorm(1, 0, sqrt(h[1]))
+
+for (t in 2:n) {
+  h[t]   <- 0.01 + 0.6 * eps[t - 1]^2
+  eps[t] <- rnorm(1, 0, sqrt(h[t]))
+}
+
+# Paso 1: FAC de los residuos al cuadrado
+acf(     , main = "FAC de residuos al cuadrado")
+
+# Paso 2: Test de Ljung-Box sobre los residuos al cuadrado (q = 5)
+resultado <- Box.test(     , lag = 5, type = "Ljung-Box")
+print(resultado)
+
+# Paso 3: Conclusion
+cat("\n¿Se rechaza H0 al 5%?", resultado$p.value      0.05)
+```
+
+<div id="test_mcleod-hint">
+**Pista:** El test de McLeod-Li se aplica a los cuadrados de los residuos (`eps^2`), no a los residuos directamente. Para la comparacion del p-valor usa el operador `<`.
+</div>
+
+```{r test_mcleod-solution}
+set.seed(42)
+
+n   <- 300
+eps <- numeric(n)
+h   <- numeric(n)
+h[1]   <- 0.01 / (1 - 0.6)
+eps[1] <- rnorm(1, 0, sqrt(h[1]))
+
+for (t in 2:n) {
+  h[t]   <- 0.01 + 0.6 * eps[t - 1]^2
+  eps[t] <- rnorm(1, 0, sqrt(h[t]))
+}
+
+acf(eps^2, main = "FAC de residuos al cuadrado")
+
+resultado <- Box.test(eps^2, lag = 5, type = "Ljung-Box")
+print(resultado)
+
+cat("\n¿Se rechaza H0 al 5%?", resultado$p.value < 0.05)
+```
+
+---
+
+## Resumen
+
+¡Has completado el quiz del Tema 5!
+
+### Formulas clave
+
+**Modelo ARCH(1)**
+
+- Ecuacion de la varianza: $\varepsilon_t = v_t\sqrt{\alpha_0 + \alpha_1\varepsilon_{t-1}^2}$
+- Condiciones para estacionariedad: $\alpha_0 > 0$ y $0 \leq \alpha_1 < 1$
+- Varianza marginal (constante): $\text{Var}(\varepsilon_t) = \dfrac{\alpha_0}{1-\alpha_1}$
+- Varianza condicional (dinamica): $h_t = \alpha_0 + \alpha_1\varepsilon_{t-1}^2$
+
+**Modelo GARCH(p,q)**
+
+- Varianza condicional: $h_t = \alpha_0 + \displaystyle\sum_{i=1}^{q}\alpha_i\varepsilon_{t-i}^2 + \sum_{j=1}^{p}\beta_j h_{t-j}$
+- Condicion de estacionariedad: $\displaystyle\sum_{i=1}^{q}\alpha_i + \sum_{j=1}^{p}\beta_j < 1$
+- Varianza marginal: $\text{Var}(\varepsilon_t) = \dfrac{\alpha_0}{1 - \sum\alpha_i - \sum\beta_j}$
+
+**Deteccion de estructura ARCH**
+
+1. Estimar modelo ARMA para la media y obtener residuos $\hat{\varepsilon}_t$
+2. Examinar la FAC de $\hat{\varepsilon}_t^2$
+3. Test de McLeod-Li: $\chi^2_{exp} = T \cdot R^2_{aux} \sim \chi^2_q$ bajo $H_0$; rechazar si $\chi^2_{exp} > \chi^2_q(1-\alpha)$
+
+### Ejercicio final libre
+
+```{r ejercicio_final, exercise=TRUE, exercise.lines=8}
+# Comprueba con los siguientes parametros de un GARCH(1,1):
+# alpha0 = 0.005, alpha1 = 0.10, beta1 = 0.85
+# ¿Es estacionario? ¿Cual es la varianza marginal?
+
+
+```
+
+```{r ejercicio_final-solution}
+alpha0 <- 0.005
+alpha1 <- 0.10
+beta1  <- 0.85
+
+suma <- alpha1 + beta1
+cat("Suma a1 + b1 =", suma, "-> ¿Estacionario?", suma < 1, "\n")
+
+var_marginal <- alpha0 / (1 - alpha1 - beta1)
+cat("Varianza marginal:", round(var_marginal, 4), "\n")
+# Resultado: 0.005 / 0.05 = 0.10
+```
+
+---
+
+*Quiz generado con learnr · Econometria 3 · Universidad de Granada*

@@ -1,0 +1,265 @@
+---
+title: "Validación del modelo de regresión lineal"
+output: learnr::tutorial
+runtime: shiny_prerendered
+description: "Román Salmerón Gómez"
+---
+
+```{r setup, include=FALSE}
+library(learnr)
+knitr::opts_chunk$set(echo = FALSE)
+```
+
+## Parte 1: pruebas tipo test
+
+*Sólo hay una opción corrrecta en cada una de las siguientes preguntas. Para reiniciar la prueba pulse sobre __Star Over__.*
+
+*Os recomendamos que investiguéis aquellos comandos que no conozcáis usando la ayuda de **R**. Por ejemplo: help(lm).*
+
+### Ejercicio 1: coeficiente de determinación y criterios de selección de modelos
+
+
+```{r ejer-1}
+quiz(
+  question("El coeficiente de determinación:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("mide el grado de relación lineal de la variable dependiente con las independientes.", correct = TRUE),
+           answer("siempre toma valores entre 0 y 1.", correct = FALSE),
+           answer("se interpreta como el porcentaje de variabilidad de la variable independiente explicada por el modelo.", correct = FALSE),
+           answer("permite indicar si el modelo es válido o no.", correct = FALSE)
+  ),
+  #
+  question("Se verifica que el coeficiente de determinación se puede calcular como SCE/SCT = 1 - SCR/SCT:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("sólo cuando hay término independiente en el modelo, ya que entonces se verifica que SCT = SCE + SCR.", correct = TRUE),
+           answer("siempre.", correct = FALSE),
+           answer("cuando las relaciones son lineales y esféricas.", correct = FALSE),
+           answer("nunca.", correct = FALSE)
+  ),
+  #
+  question("Siempre y cuando haya término independiente en el modelo:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("Todas las demás son correctas, luego se ha de elegir esta.", correct = TRUE),
+           answer("Un coeficiente de determinación próximo a uno indica que la relación lieanl entre las variables independientes con la dependiente es alta, por lo que es modelo es adecuado (lo cual es distinto a decir que es válido).", correct = FALSE),
+           answer("Un coeficiente de determinación próximo a cero indica que la relación lieanl entre las variables independientes con la dependiente es baja, por lo que es modelo no es adecuado (lo cual es distinto a decir que no es válido).", correct = FALSE),
+           answer("El coeficiente de determinación aumenta al incluir (de forma anidada) nuevas variables independientes al modelo. Por tal motivo es interesante trabajar con el coeficiente de determinación corregido en algunas situaciones.", correct = FALSE)
+  ),
+  #
+  question("Indique la expresión incorrecta:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("Los criterios de selección de modelos penalizan la inclusión de variables, por lo que se puede considerar al coeficiente de determinación como un criterio para seleccionar el modelo más adecuado.", correct = TRUE),
+           answer("En el caso de existir más de un modelo válido (que es distinto a decir que es adecuado), se ha de usar los criterios de selección de modelos para elegir con cuál de ellos trabajar.", correct = FALSE),
+           answer("Los criterios de selección de modelos tienen como base la suma de cuadrados de los residuos.", correct = FALSE),
+           answer("Los criterios de selección de modelos sólo sirven para comparar modelos de regresión que tienen la misma variable dependiente.", correct = FALSE)
+  ),
+  caption = ""
+)
+```
+
+### Ejercicio 2: contrastes de significación individual
+
+*Dado un modelo de regresión lineal múltiple de la forma $Y = \beta_{1} + \beta_{2} X_{2} + \cdots + \beta_{i} X_{i} + \cdots  + \beta_{k} X_{k} + u$, el contraste de significación individual tiene como hipótesis nula $H_{0}: \beta_{i} = 0$ frente a la alternativa $H_{1}: \beta_{i} \not= 0$.*
+
+```{r ejer-2}
+quiz(
+  question("Los contrastes de significación individual permiten establecer:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("si las relaciones entre las variables independientes con la dependiente son significativas desde el punto de vista estadístico.", correct = TRUE),
+           answer("relaciones de causalidad entre la variable dependiente y las independientes.", correct = FALSE),
+           answer("si las variables son significativas o no.", correct = FALSE),
+           answer("si el modelo es globalmente válido.", correct = FALSE)
+  ),
+    #
+  question("Los contrastes de significación individual:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("son un caso particular de unos contrastes que realmente permiten comparar el valor estimado del coeficiente con cualquier valor, es decir, puede ser un valor distinto de cero.", correct = TRUE),
+           answer("permiten establecer si las variables independientes son significativas.", correct = FALSE),
+           answer("se basan en una distribución t de Student, la cual tiene su origen en suponer que el estimador por mínimos cuadados ordinarios sigue una distribución normal.", correct = FALSE),
+           answer("se basan en una distribución chi-cuadrado, la cual tiene su origen en suponer que la perturbación aleatoria sigue una distribución normal.", correct = FALSE)
+  ),
+  #
+  question("Indique la expresión correcta:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("En los contrastes sobre un conjunto de restricciones lineales, el valor teórico de la región de rechazo es una F de Snedecor que tiene como grados de libertad al número de restricciones establecidas y al número de observaciones menos el número de variables independientes del modelo.", correct = TRUE),
+           answer("Los contrastes de significación individual permiten establecer si el modelo es válido conjuntamente.", correct = FALSE),
+           answer("En los contrastes sobre un conjunto de restricciones lineales, el valor teórico de la región de rechazo es una F de Snedecor que tiene como grados de libertad al número de restricciones establecidas y al número de observaciones menos el número de variables independientes del modelo excluido el término independiente.", correct = FALSE),
+           answer("Si se rechaza la hipótesis nula se tiene garantizado que la variable independiente asociada ha de estar en el modelo, por lo que sus variaciones no influyen en la variable dependiente.", correct = FALSE)
+  ),
+  #
+  question("El estimador por mínimos cuadrados restringidos:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("es insesgado siempre y cuando no se rechace la hipótesis nula en el contraste sobre un conjunto de restricciones lineales que lo origina.", correct = TRUE),
+           answer("coincide con el estimador por mínimos cuadrados ordinarios con otro nombre.", correct = FALSE),
+           answer("es lineal, insesgado y óptimo.", correct = FALSE),
+           answer("tiene una varianza mayor que la del estimador por mínimos cuadrados ordinarios.", correct = FALSE)
+  ),
+  caption = ""
+)
+```
+
+### Ejercicio 3: contrastes de significación conjunta
+
+*Dado un modelo de regresión lineal múltiple de la forma $Y = \beta_{1} + \beta_{2} X_{2} + \cdots + \beta_{i} X_{i} + \cdots  + \beta_{k} X_{k} + u$, el contraste de significación conjunta tiene como hipótesis nula $H_{0}: \beta_{2} = \cdots = \beta_{i} = \cdots = \beta_{k} = 0$ frente a la alternativa de que exista al menos un coeficiente distinto de cero.*
+
+```{r ejer-3}
+quiz(
+  question("El contraste de significación conjunta:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("tiene como valor experimental al cociente de las suma de cuadrados explicada y de los residuos divididas, respectivamente, por k-1 y n-k donde 'k' es el número de variables independientes del modelo y 'n' el número de observaciones.", correct = TRUE),
+           answer("tiene como hipótesis nula que todos los coeficientes del modelo (término independiente incluido) son cero de forma simultánea.", correct = FALSE),
+           answer("se basa en la descomposición de la suma de cuadrados, concretamente, divide la suma de cuadrados de los residuos entre la suma de cuadrados explicada.", correct = FALSE),
+           answer("es un caso particular de contraste sobre un conjunto de restricciones lineales donde los dos grados de libertad son iguales al número variables independientes menos uno.", correct = FALSE)
+  ),
+  #
+  question("Indique la expresión correcta:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("La región de rechazo del contraste de significación conjunta se puede relacionar con el coeficiente de determinación de forma que se puede establecer un valor mínimo que permite usar el coeficiente de determinación para validar el modelo.", correct = TRUE),
+           answer("El contraste de significación conjunta usa la distribución t de Student en su región de rechazo.", correct = FALSE),
+           answer("El coeficiente de determinación permite validar el modelo en su conjunto por sí solo.", correct = FALSE),
+           answer("El contraste de significación conjunta usa un nivel de significación igual a alfa en su región de rechazo.", correct = FALSE)
+  ),
+  #
+  question("¿Cuál es el objetivo principal del contraste de significación conjunta en un modelo de regresión lineal?:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("Ninguna de las restantes es cierta, luego tienes que elegir esta.", correct = TRUE),
+           answer("Determinar si existe multicolinealidad entre las variables explicativas.", correct = FALSE),
+           answer("Comprobar si el coeficiente de determinación es mayor que 0.5.", correct = FALSE),
+           answer("Evaluar si los residuos siguen una distribución normal.", correct = FALSE),
+           answer("Comprobar si todos los coeficientes del modelo son simultáneamente iguales a cero (opción de COPILOT, de verdar verdadera.", correct = FALSE)
+  ),
+  caption = ""
+)
+```
+
+
+## Parte 2: trabajamos con R
+
+*Para poder trabajar correctamente en los siguientes ejercicios, ha de asegurarse que están instalados los paquetes __carData__, __ggplot2__ y __Ecdat__.*
+
+*Para reiniciar la prueba pulse sobre __Star Over__.*
+
+*Os recomendamos que investiguéis aquellos comandos que no conozcáis usando la ayuda de **R**. Por ejemplo: help(abline).*
+
+### Ejercicio 4
+
+*En la base de datos __Salaries__ de la librería de R __carData__ tiene información sobre 6 variables, entre las que se encuentra el salario de nueve meses (denominada __salary__, medida en dólares) de 397 profesores universitarios, la disciplina (__discipline__, teórica=A o aplicada=B) a la que se dedican, su género (__sex__) o años de servicio (__yrs.service__). Para más detalles ejecutar help(Salaries).*
+
+*Teniendo en cuenta que la variable __disciplina__ se define para que sea igual a 1 cuando la disciplina es teórica y 0 cuando es aplicada, mientras que la variable __genero__ se define para que sea igual a 1 cuando el género es masculino y 0 cuando es femenino, escriba el código que permita determinar si los coeficientes de las variables son significativamente distintos de cero. Interprete sólo aquellos coeficientes que sean significatimanete distintos de cero. ¿El módelo es válido conjuntamente?*
+
+```{r ejer-4, exercise=TRUE, exercise.lines = 9}
+library(carData)
+attach(Salaries) 
+disciplina = ifelse(discipline=="A", 1, 0)
+genero = ifelse(sex=="Male", 1, 0)
+```
+
+```{r ejer-4-hint}
+library(carData)
+attach(Salaries) 
+disciplina = ifelse(discipline=="A", 1, 0)
+genero = ifelse(sex=="Male", 1, 0)
+modelo = lm(salary~disciplina+genero+yrs.service)
+summary(modelo) # usando un nivel de significación del 5%, el único coeficiente no significativamente distinto de cero es el del género (esto me estaría diciendo que a ese nivel de significación no hay diferencias significativas entre el salario de los hombres y mujeres)
+
+# los profesores sin experiencia y con disciplina práctica ganan 97.394'9 dolares a los 9 meses
+  # los profesores con disciplina teórica cobran 13.033'8 dolares menos a los 9 meses que los que se dedican a la disciplina práctica, suponiendo que el resto de variables permanecen constantes
+  # cuando los años de servicio aumentan un año, el salario a los 9 meses lo hacen en 832'2 dolares, suponiendo que el resto de variables permanecen constantes
+
+qf(0.95, 3, 33) # como el valor teórico, 25.81, es mayor que el teórico, 2.89, se rechaza la hipótesis nula de que todos los coeficientes (a excepción del término independiente9 son cero de forma simultánea; por lo que se considera que el modelo es válido)
+```
+
+### Ejercicio 5
+
+*En la base de datos __economics__ de la librería de R __ggplot2__ tiene información sobre 6 variables, entre las que se encuentra el número de desempleados (denominada __unemploy__, medida en miles) en 574 fechas distintas, la duración media del desempleo (denominada __uempmed__, medida en semanas), el total de la población (__pop__, medida también en miles) y el gasto en consumo personal (denominada __pce__, medida en millones de dólares). Para más detalles ejecutar help(economics).*
+
+*Escriba el código que permita calcular la estimación de las cantidades constantes del modelo que tiene como variable dependiente al gasto de consumo personal y como independiente al resto de variables mencionadas. Indique si los coeficientes son significativamente distintos de cero y si el modelo es conjuntamente válido (use para ello el p-valor). Interprete también el coeficiente de determinación.*
+
+```{r ejer-5, exercise=TRUE, exercise.lines = 9}
+library(ggplot2)
+attach(economics) 
+```
+
+```{r ejer-5-hint}
+library(ggplot2)
+attach(economics)  
+modelo = lm(pce~unemploy+uempmed+pop)
+summary(modelo) # el p-valor se define como el mínimo valor de significación a partir del cual se rechaza la hipótesis nula; por tanto, si el p-valor es menor que 0.01, 0.05 ó 0.1 se rechazará la hipótesis nula al nivel de significación del 1%, 5% ó 10%, respectivamente
+  # considerando un nivel de significación del 5%, se rechaza la hipótesis nula en todos los casos, por lo que todos los coeficientes son significativaente distintos de cero y el modelo es válido globalmente
+  # el coeficiente de determinación indica que la relación lineal es alta ya que el ajuste explica un 98'62% de la variabilidad de la variable dependiente
+```
+
+*Si se añade como variable independiente a la tasa de ahorro personal (__psavert__), ¿qué modelo es preferible?*
+
+```{r ejer-5-bis, exercise=TRUE, exercise.lines = 4}
+
+```
+
+```{r ejer-5-bis-hint}
+modelo = lm(pce~unemploy+uempmed+pop+psavert)
+summary(modelo) # como el coeficiente de determinación corregido es mayor en este segundo modelo, se tiene que es preferible, ya que la nueva variable añadida aporta información que supera la penalizacion incluida en esta media
+```
+
+
+### Ejercicio 6
+
+*En la base de datos __KG__ de la librería de R __multiColl__ se tiene información, entre otras variables, sobre el consumo doméstico (denominada __consumption__ y actúa como variable dependiente del modelo de regresión), los ingresos salariales (denominada __wage.income__), ingresos salariales no agrícolas (denominada __non.farm.income__) y los ingresos salariales agrícolas (denominada __farm.income__). Para más detalles ejecutar help(KG).*
+
+*Se consideran a continuación los siguientes tres modelos anidados:*
+
+- *$consumption = \beta_{1} + \beta_{2} wage.income + u$*.
+
+- *$consumption = \beta_{1} + \beta_{2} wage.income + \beta_{3} non.farm.income + u$*.
+
+- *$consumption = \beta_{1} + \beta_{2} wage.income + \beta_{3} non.farm.income + \beta_{4} farm.income + u$*.
+
+*¿Cuál de ellos es preferible? ¿Observa algo raro?*
+
+```{r ejer-6, exercise=TRUE, exercise.lines = 9}
+library(multiColl)
+data(KG)
+head(KG, n=10)
+```
+
+```{r ejer-6-hint}
+library(multiColl)
+data(KG)
+head(KG, n=10)
+consumption = KG[,1]
+wi = KG[,2]
+nfi = KG[,3]
+fi = KG[,4]
+modelo = lm(consumption~wi)
+summary(modelo)   # R2  0.8871,	R2 ajustado 0.8777
+modelo = lm(consumption~wi+nfi)
+summary(modelo)   # R2  0.9175,	R2 ajustado 0.9026
+modelo = lm(consumption~wi+nfi+fi)
+summary(modelo)   # R2  0.9187,	R2 ajustado 0.8943
+  # puesto que los tres modelos tienen la misma variable dependiente, se verifica que por el mero hecho de incluir una variable el coeficiente de determinación aumenta aunque no sea influyente/relevante
+  # puesto que los tres modelos tienen la misma variable dependiente, se puede usar el coeficiente de determinación corregido para seleccionar el modelo más adecuado, que en este caso es el segundo ya que es el que lo tiene mayor
+  # en el segundo y tercer modelo se observa que ninguna variable independiente (excluido el término independiente) tiene coeficiente significativamente distinto de cero, pero se rechaza la hipótesis nula en el contraste de significación conjunta
+```
+
+
+### Ejercicio 7
+
+*En la base de datos __Cigar__ de la librería de R __Ecdat__ se tiene información, entre otras variables, sobre el precio de un paquete de cigarrillos (denominada __price__ y actúa como variable dependiente del modelo de regresión), la población (denominada __pop__), la renta per cápita (denominada __ndi__) y el índice de precios al consumo (denominada __cpi__). Para más detalles ejecutar help(Cigar). Analice el modelo de regresión lineal formado por las variables anteriores usando un nivel de significación del 5%.*
+
+
+```{r ejer-7, exercise=TRUE, exercise.lines = 9}
+library(Ecdat)
+attach(Cigar) 
+```
+
+```{r ejer-7-hint}
+library(Ecdat)
+attach(Cigar)  
+modelo = lm(price~pop+ndi+cpi)
+summary(modelo) # la población no tiene coeficiente significativamente distinto de cero (p-valor superior a 0.05), es decir, la población no influye en las ventas de los cigarrillos (que aumente la población no implica que aumente/dismunya la venta de cigarrillos)
+  # tanto la renta per cápita como el índice de precios al consumo influyen positivamente en las ventas (ya que el p-valor es inferior a 0.05), es decir, cuanto éstas variables aumentan, también lo hacen las ventas de cigarrillos
+  # el modelo es globalmente válido
+  # la interpretación de la constante indica que cuando no hay población y la renta per cápita y el índice de precios al consumo son cero, las ventas de cigarrillos son negativas
+```
+
+*¿Cómo podría mejorar la interpretación de la constante?*
+
+```{r ejer-7-bis, exercise=TRUE, exercise.lines = 9}
+
+
+```
+
+```{r ejer-7-bis-hint}
+pop = pop - mean(pop)
+ndi = ndi - mean(ndi)
+cpi = cpi - mean(cpi)
+modelo = lm(price~pop+ndi+cpi)
+summary(modelo) # en este caso se tiene que cuando la población, la renta per cápita y el índice de precios al consumo son iguales a su media, la venta de cigarrillos es de 68'7 paquetes
+```

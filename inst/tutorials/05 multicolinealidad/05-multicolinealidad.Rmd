@@ -1,0 +1,392 @@
+---
+title: "Multicolinealidad"
+output: learnr::tutorial
+runtime: shiny_prerendered
+description: "Román Salmerón Gómez"
+---
+
+```{r setup, include=FALSE}
+library(learnr)
+knitr::opts_chunk$set(echo = FALSE)
+# ver https://digibug.ugr.es/bitstream/handle/10481/89709/01%20Econometr%c3%ada%20-%20Tema%204.pdf?sequence=1&isAllowed=y
+```
+
+## Parte 1: pruebas tipo test
+
+*Sólo hay una opción corrrecta en cada una de las siguientes preguntas. Para reiniciar la prueba pulse sobre __Star Over__.*
+
+*Os recomendamos que investiguéis aquellos comandos que no conozcáis usando la ayuda de **R**. Por ejemplo: help(lm).*
+
+### Ejercicio 1: concepto de multicolinealidad
+
+```{r ejer-1}
+quiz(
+  question("¿Qué es la multicolinealidad?", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("Grado de relación lineal existente entre al menos dos de las variables independientes del modelo econométrico.", correct = TRUE),
+           answer("Grado de relación lineal existente entre las variables independientes del modelo econométrico con la dependiente.", correct = FALSE),
+           answer("Grado de relación lineal existente entre las variables independientes y dependiente del modelo econométrico.", correct = FALSE)
+  ),
+  #
+  question("La multicolinealidad es perfecta:", allow_retry = TRUE, random_answer_order = TRUE, 
+    answer("cuando existe una relación lineal aproximada entre al menos dos de las variables independientes del modelo econométrico.", correct = FALSE),
+    answer("cuando el modelo econométrico se corresponde con el modelo de regresión lineal simple.", correct = FALSE),
+    answer("si no existe la inversa de la matriz de diseño que contiene las observaciones de las variables independientes.", correct = FALSE),
+    answer("cuando existe una relación lineal exacta entre al menos dos de las variables independientes del modelo econométrico.", correct = TRUE)
+  ),
+  #
+  question("La multicolinealidad es aproximada:", allow_retry = TRUE, random_answer_order = TRUE, 
+    answer("cuando existe una relación lineal aproximada entre al menos dos de las variables independientes del modelo econométrico.", correct = TRUE),
+    answer("cuando en el modelo econométrico hay una variable independiente que es aproximadamente igual al cuadrado de otra.", correct = FALSE),
+    answer("si existe la inversa de la matriz de diseño que contiene las observaciones de las variables independientes.", correct = FALSE),
+    answer("cuando existe una relación lineal exacta entre al menos dos de las variables independientes del modelo econométrico.", correct = FALSE)
+  ),
+  caption = ""
+)
+```
+
+### Ejercicio 2: tipos de multicolinealidad aproximada
+
+```{r ejer-2}
+quiz(
+  question("La multicolinealidad aproximada de tipo no esencial...", allow_retry = TRUE, random_answer_order = TRUE, 
+    answer("...se define como la relación lineal aproximada entre al menos dos de las variables independientes del modelo excluido el término independiente.", correct = FALSE),
+    answer("...se define como la relación lineal aproximada entre el término independiente y al menos una de las restantes variables independientes del modelo.", correct = TRUE),
+    answer("...se define como la relación lineal aproximada entre dos variables binarias del modelo.", correct = FALSE),
+    answer("...sólo puede darse en el modelo de regresión lineal simple.", correct = FALSE)
+  ),
+  #
+  question("La multicolinealidad aproximada de tipo esencial...", allow_retry = TRUE, random_answer_order = TRUE, 
+    answer("...se define como la relación lineal aproximada entre el término independiente y al menos una de las restantes variables del modelo.", correct = FALSE),
+    answer("...se define como la relación lineal aproximada entre al menos dos de las variables independientes del modelo excluido el término independiente.", correct = TRUE),
+    answer("...no puede presentarse en un modelo de regresión lineal simple ya que es necesario que haya al menos dos variables independientes en el modelo y en este caso sólo hay una.", correct = FALSE),
+    answer("...se define como la relación lineal existente entre la variable dependiente y al menos una de las variables independientes del modelo econométrico excluido el término independiente.", correct = FALSE)
+  ),
+  #
+  question("Indique la afirmación incorrecta:", allow_retry = TRUE, random_answer_order = TRUE, 
+    answer("Para que en un modelo de regresión lineal simple de la forma Y = a + b*X + u pueda existir multicolinealidad aproximada ha de ocurrir que X sea aproximadamente constante, es decir, tenga un coeficiente de variación muy pequeño.", correct = FALSE),
+    answer("Para que en un modelo de regresión lineal simple de la forma Y = a + b*X + u pueda existir multicolinealidad aproximada ha de ocurrir que X sea aproximadamente constante, es decir, tenga una varianza muy alta.", correct = TRUE),
+    answer("Para que en un modelo de regresión lineal de la forma Y = a + b*X + c*Z + u pueda existir multicolinealidad aproximada alta de tipo esencial, el coeficiente de correlación lineal simple entre X y Z ha de ser alto.", correct = FALSE),
+    answer("Para comprobar si en un modelo de regresión lineal de la forma Y = a + b*X + c*Z + u hay multicolinealidad esencial alta calcularía la correlación lineal simple entre X y Z mediante el comando *cor* de R.", correct = FALSE)
+  ),
+  #
+  question("¿En un modelo de regresión lineal simple de la forma Y = a + b*X + u puede existir un grado de multicolinealidad aproximado alto?", allow_retry = TRUE, random_answer_order = TRUE, 
+    answer("Sí y sólo de tipo esencial, ya que hay una única variable independiente además del término independiente.", correct = FALSE),
+    answer("Sí y sólo de tipo no esencial.", correct = TRUE),
+    answer("Sí, de tipo esencial o no esencial.", correct = FALSE),
+    answer("No, ya que sólo hay una variable independiente en el modelo y la definición de multicolinealidad indica que ha de haber dos variables involucradas.", correct = FALSE)
+  ),
+  #
+  question("¿En un modelo de regresión lineal de la forma Y = a + b*X + c*Z + u qué tipos de multicolinealidad puede haber?", allow_retry = TRUE, random_answer_order = TRUE, 
+    answer("Puede haber multicolinealidad aproximada del tipo no esencial si el término independiente se relaciona linealmente con X, Z o ambas.", correct = FALSE),
+    answer("Las restantes opciones son correctas, por lo que hay que seleccionar esta (opción de COPILOT).", correct = TRUE),
+    answer("Puede haber multicolinealidad aproximada del tipo esencial si X y Z están relacionadas linealmente.", correct = FALSE),
+    answer("Puede haber multicolinealidad perecta si X es exactamente igual a Z.", correct = FALSE)
+  ), 
+  #
+  question("Indique la expresión incorrecta:", allow_retry = TRUE, random_answer_order = TRUE, 
+    answer("En un modelo de regresión lineal siempre existe cierto grado de multicolinealidad aproximada, el reto consiste en determinar si ésta es preocupante.", correct = FALSE),
+    answer("En un modelo de regresión lineal se dice que hay ortogonalidad cuando las variables independientes tienen una relación lineal alta.", correct = TRUE),
+    answer("En un modelo de regresión lineal bien especificado nunca va a haber ausencia de relaciones lineales entre las variables independientes.", correct = FALSE),
+    answer("Cuando en un modelo de regresión lineal no se introducen de forma adecuada variables binarias puede haber un problema de multicolinealidad perfecta.", correct = FALSE)
+  ), caption = ""
+)
+```
+
+*Dada la siguiente representación gráfica:*
+
+```{r ejer-2-bis}
+x = -100:100
+y = x^2
+plot(x, y, type="l", col="blue", lwd=2, ylab="superficie vivienda", xlab="distancia con el centro de la ciudad")
+grid(nx=length(x))
+```
+
+```{r ejer-2-tris}
+quiz(
+  question("Existe multicolinealidad perfecta ya que:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("Ninguna de las demás opciones es correcta.", correct = TRUE),
+           answer("existe una relación lineal perfecta entre ambas variables.", correct = FALSE),
+           answer("se observa claramente que una es el cuadrado de la otra.", correct = FALSE),
+           answer("tiene media cero y entonces el coeficiente de determinación también es igual a cero.", correct = FALSE)
+  ), caption = ""
+)
+```
+
+### Ejercicio 3: detección de la multicolinealidad
+
+```{r ejer-3}
+quiz(
+  question("Indique la expresión incorrecta:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("El factor de inflación de la varianza (FIV) mide cuanto aumenta la varianza de una variable independiente tomando como referencia el modelo en el que no hay multicolinealidad.", correct = TRUE),
+           answer("El factor de inflación de la varianza (FIV) se calcula a partir del coeficiente de determinación de una de las variables independientes del modelo econométrico (excluido el término independiente) en función del resto de variables independientes.", correct = FALSE),
+           answer("El factor de inflación de la varianza (FIV) sólo detecta la multicolinealidad aproximada de tipo esencial, indicando para valores mayores a 10 que ésta es preocupante.", correct = FALSE),
+           answer("El factor de inflación de la varianza (FIV) no detecta la multicolinealdiad aproximada de tipo no esencial.", correct = FALSE)
+  ),
+  #
+  question("Indique la expresión correcta:", allow_retry = TRUE, random_answer_order = TRUE, 
+    answer("Si el número de condición (NC) es superior a 30, la multicolinealidad aproximada existente ha de considerarse preocupante.", correct = TRUE),
+    answer("Para calcula el número de condición (NC) no es necesario transformar previamente los datos.", correct = FALSE),
+    answer("El número de condición (NC), al igual que el FIV, es invariante a los cambios de origen y escala.", correct = FALSE),
+    answer("Si todos los FIV son inferiores a 10, la multicolinealidad aproximada existente ha de considerarse preocupante.", correct = FALSE),
+    answer("El número de condición (NC) es capaz de detectar sólo la multicolinealidad de tipo no esencial.", correct = FALSE)
+  ), 
+  #
+  question("Dado un modelo de regresión lineal en el que el FIV es igual a 1'03 y el número de condición es igual a 48'95, se verifica que:", allow_retry = TRUE, random_answer_order = TRUE, 
+    answer("El grado de multicolinealidad aproximada del tipo esencial (que es el que capta el FIV) no es preocupante, por lo que el grado de multicolinealidad preocupante que capta el NC es de tipo no esencial.", correct = TRUE),
+    answer("No hay multicolinealidad aproximada preocupante ya que el FIV es inferior a 10.", correct = FALSE),
+    answer("No hay multicolinealidad aproximada preocupante ya que el NC es superior a 30.", correct = FALSE),
+    answer("Hay multicolinealidad aproximada preocupante de tipo esencial ya que el NC es superior a 30, umbral establecido como preocupante.", correct = FALSE)
+  ),
+  #
+  question("Dado un modelo de regresión lineal en el que se analiza el reparto de dividendos de una empresa a partir del endeudamiento a corto y largo plazo y el número de ventas anuales:", allow_retry = TRUE, random_answer_order = TRUE, 
+    answer("si el coeficiente de determinación del endeudamiento a largo plazo en función del resto de variables independientes es igual a 0'99, existe multicolinealidad aproximada preocupante de tipo esencial.", correct = TRUE),
+    answer("si el coeficiente de determinación del endeudamiento a largo plazo en función del resto de variables independientes es igual a 0'99, existe multicolinealidad aproximada preocupante de tipo no esencial.", correct = FALSE),
+    answer("si el coeficiente de determinación del endeudamiento a largo plazo en función del resto de variables independientes es igual a 0'89, existe multicolinealidad aproximada preocupante de tipo esencial.", correct = FALSE),
+    answer("el determinante de la matriz de correlaciones me permitira determinar si la multicolinealidad aproximada de tipo no esencial es preocupante.", correct = FALSE)
+  ), 
+  #
+  question("Dado un modelo de regresión lineal en el que el autovalor máximo de la matriz X'X (convenientemente transformada) es 243'7 y el mínimo a 0.015:", allow_retry = TRUE, random_answer_order = TRUE, 
+    answer("el NC es igual a 127'46, lo que indica un grado de multicolinealidad aproximada preocupante.", correct = TRUE),
+    answer("el NC es igual a 16246'67, lo que indica un grado de multicolinealidad aproximada preocupante.", correct = FALSE),
+    answer("el NC es igual a 127'46, lo que indica un grado de multicolinealidad aproximada preocupante de tipo esencial.", correct = FALSE),
+    answer("el NC es igual a 127'46, lo que indica un grado de multicolinealidad aproximada preocupante de tipo no esencial.", correct = FALSE)
+  ),
+  #
+  question("Dado un modelo de regresión lineal de la forma y = a + b*X + c*Z + u donde se verifica que el NC con y sin constante coincide y es igual a 55:", allow_retry = TRUE, random_answer_order = TRUE, 
+    answer("existe multicolinealidad aproximada preocupante de tipo esencial.", correct = TRUE),
+    answer("existe multicolinealidad aproximada preocupante de tipo no esencial.", correct = FALSE),
+    answer("existe multicolinealidad aproximada preocupante de tipo esencial ya que el término independiente tiene un papel relevante en el valor obtenido para el NC.", correct = FALSE),
+    answer("es una situación que nunca puede darse ya que siempre se verifica que todas las variables independientes tienen media distinta de cero.", correct = FALSE)
+  ), 
+  #
+  question("Dado un modelo de regresión lineal de la forma y = a + b*X + c*Z + u donde se verifica que la correlación lineal simple entre X y Z es igual a cero y el NC es igual a 55:", allow_retry = TRUE, random_answer_order = TRUE, 
+    answer("existe multicolinealidad aproximada preocupante de tipo no esencial ya que el FIV es igual a 1.", correct = TRUE),
+    answer("existe multicolinealidad aproximada preocupante de tipo esencial ya que el FIV es igual a 1.", correct = FALSE),
+    answer("se ha de tener cuidado con los contrastes de significación individual ya que la varianza de los estimadores pudiera estar inflada por el grado de multicolinealidad aproximada existente.", correct = FALSE),
+    answer("se verifica que el término independiente tiene un papel relevante en el grado de multicolinealidad existente, por lo que la multicolinealidad aproximada del tipo esencial es preocupante.", correct = FALSE)
+  ), 
+  #
+  question("¿Un factor de inflación de la varianza elevado implica siempre que no se rechace la hipótesis nula en los contrastes de significación individual?", allow_retry = TRUE, random_answer_order = TRUE, 
+    answer("No, ya que hay otros factores como un elevado tamaño de muestra que pueden compensar el efecto de un FIV alto.", correct = TRUE),
+    answer("No, ya que hay otros factores como una elevada suma de cuadrados de los residuos que pueden compensar el efecto de un FIV alto.", correct = FALSE),
+    answer("Sí, ya que entonces la varianza de los estimadores será elevada y, en consecuencia, el valor experimental de este tipo de contrastes pequeños. En tal caso, difícilmente se rechazará hipótesis nula de significación individual.", correct = FALSE),
+    answer("El FIV no tiene relación alguna con los contrastes de significación individual (opción de ChatGPT).", correct = FALSE)
+  ), caption = ""
+)
+```
+
+### Ejercicio 4: tratamiento de la multicolinealidad
+
+
+```{r ejer-4}
+quiz(
+  question("Dentro de las posibles soluciones a la multicolinealidad se tienen las siguientes:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("El aumento del tamaño muestral puede mitigar la multicolinealidad de tipo no esencial pero no la esencial.", correct = FALSE),
+           answer("Cuando la varianza muestral está inflada, usar información extramuestral que permita usar los mínimos cuadrados restringidos puede ayudar a mitigar esta situación.", correct = FALSE),
+           answer("Todas las demás son correctas, luego hay que elegir esta.", correct = TRUE),
+           answer("El centrado de variables mitiga la multicolinealidad aproximada de tipo no esencial pero no la de tipo esencial.", correct = FALSE)
+  ), 
+  #
+  question("El estimador cresta:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("Todas las demás son correctas..", correct = TRUE),
+           answer("Es un método alternativo a los mínimos cuadrados ordinarios (MCO) usado para estimar modelos de regresión lineal cuando el grado de multicolinealidad aproximada es preocupante.", correct = FALSE),
+           answer("Permite obtener estimadores sesgados pero con menor error cuadrático medio (ECM) que los de mínimos cuadrados ordinarios (MCO).", correct = FALSE),
+           answer("Es fuertemente criticado porque transforma los datos de forma arbitraria para mejorar la inversión de la matriz X'X (elección de COPILOT).", correct = FALSE)
+  ),
+  #
+  question("Otras técnicas de estimación alternativas a los MCO en un modelo de regresión lineal donde el graado de multicolinealidad existente es preocupante son:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("El estimador alzado, la regresión LASSO y la elastic-net.", correct = TRUE),
+           answer("Los mínimos cuadrados ponderados/generalizados.", correct = FALSE),
+           answer("El estimador por máxima verosimilitud.", correct = FALSE),
+           answer("Ninguna de las restantes contestaciones son correctas, luego has de elegir ésta.", correct = FALSE)
+  ),
+  caption = ""
+)
+```
+
+
+## Parte 2: trabajamos con R
+
+*Para poder trabajar correctamente en los siguientes ejercicios, ha de asegurarse que están instalados los paquetes __multiColl__, __carData__, __ggplot2__ y __Ecdat__.*
+
+*Para reiniciar la prueba pulse sobre __Star Over__.*
+
+*Os recomendamos que investiguéis aquellos comandos que no conozcáis usando la ayuda de **R**. Por ejemplo: help(multiColl).*
+
+### Ejercicio 5
+
+*Escriba el código que permita calcular la matriz de correlaciones de las siguientes variables: a) X: 3, 2, 1, 3, 4, 3, 2, 1, 1, 4; b) Z: 5, 3, 4, 1, 5, 7, 8, 1, 6, 2.*
+
+*¿La relación lineal entre X y Z es preocupante? ¿Qué tipo de multicolinealidad aproximada se está comprobando?.*
+
+```{r ejer-5, exercise=TRUE, exercise.lines = 9}
+
+```
+
+```{r ejer-5-hint}
+library(multiColl)
+X = c(3, 2, 1, 3, 4, 3, 2, 1, 1, 4)
+Z = c(5, 3, 4, 1, 5, 7, 8, 1, 6, 2)
+cte = rep(1, length(X))
+M = cbind(cte, X, Z)
+RdetR(M) # la correlación simple es próxima a cero y el determinante muy cercano a 1, luego la multicolinealidad de tipo esencial no es preocupante
+```
+
+*¿Alguna de las dos variables está relacionada con la constante? ¿Qué tipo de multicolinealidad aproximada se está comprobando?.*
+
+```{r ejer-5-bis, exercise=TRUE, exercise.lines = 3}
+
+```
+
+```{r ejer-5-bis-hint}
+CVs(M) # los coeficientes de variación son lejanos a cero, luego la multicolinealidad de tipo no esencial no es preocupante
+```
+
+### Ejercicio 6
+
+*En la base de datos __Salaries__ de la librería de R __carData__ tiene información sobre 6 variables, entre las que se encuentra el salario (denominada __salary__) de 397 profesores universitarios y la disciplina (__discipline__, teórica=A o aplicada=B) a la que se dedican. Para más detalles ejecutar help(Salaries).*
+
+*Teniendo en cuenta que la variable __disciplina__ se genera para que sea igual a 1 cuando la disciplina es teórica y 0 cuando es aplicada, escriba el código que permita determinar a partir del número de condición si la relación lineal entre esta variable y los salarios es elevada*
+
+```{r ejer-6, exercise=TRUE, exercise.lines = 9}
+library(carData)
+attach(Salaries) 
+disciplina = ifelse(discipline=="A", 1, 0)
+```
+
+```{r ejer-6-hint}
+library(carData)
+attach(Salaries) 
+disciplina = ifelse(discipline=="A", 1, 0)
+cte = rep(1, length(disciplina))
+M = cbind(cte, salary, disciplina)
+CNs(M) # el número de condición con y sin constante es inferior a 10, luego la multicolinealdiad aproximada existente no se considera preocupante
+```
+
+*¿Cómo calcularía el factor de inflación de la varianza? ¿Es adecuado realizar este cálculo?*
+
+```{r ejer-6-bis, exercise=TRUE, exercise.lines = 3}
+
+```
+
+```{r ejer-6-bis-hint}
+VIF(M) # no, ya que una de las variables es binaria
+```
+
+### Ejercicio 7
+
+*En la base de datos __economics__ de la librería de R __ggplot2__ tiene información sobre 6 variables, entre las que se encuentra el número de desempleados (denominada __unemploy__ y medida en miles) en 574 fechas distintas y el total de la población (__pop__, medida también en miles). Para más detalles ejecutar help(economics).*
+
+*Escriba el código que permita determinar si en un modelo de regresión lineal en el que se analice el PIB a partir del número de desempleados y población el grado de multicolinealidad existente es preocupante.*
+
+```{r ejer-7, exercise=TRUE, exercise.lines = 9}
+library(ggplot2)
+attach(economics) 
+```
+
+```{r ejer-7-hint}
+library(ggplot2)
+attach(economics)  
+cte = rep(1, length(unemploy))
+M = cbind(cte, unemploy, pop)
+CVs(M)    # mayores que 0.1, luego la multicolinealidad no esencial no es preocupante
+RdetR(M)  # correlaciones simples alejadas del 1 y determinante del cero, luego la multicolinealidad esencial no es preocupante
+VIF(M)    # muy próximos a su mínimo valor (y, por supuesto, menores que 10), luego la multicolinealidad esencial no es preocupante
+CNs(M)    # el número de condición con la constante es levemente superior a 20, lo cual podría llevar a decir que existe un grado de multicolinealidad preocupante; pero atendiendo al resto de medidas, optariamos por descartarlo (de ahí la importancia de usar todas las medidas conjuntamente y no de forma individual/aislada)
+```
+
+### Ejercicio 8
+
+*En la base de datos __Housing__ de la librería de R __Ecdat__ se tiene información, entre otras variables, sobre el precio de cada vivienda (denominada __price__), el tamaño de la vivienda (denominada __lotsize__) y el número de dormitorios (denominada __bedrooms__). Para más detalles ejecutar help(Housing).*
+
+*Escriba el código que permita determinar si el grado de multicolinealidad existente en el modelo que analiza el precio de la vivienda en función de su tamaño y número de dormitorios es preocupante.*
+
+```{r ejer-8, exercise=TRUE, exercise.lines = 9}
+library(Ecdat)
+attach(Housing) 
+```
+
+```{r ejer-8-hint}
+library(Ecdat)
+attach(Housing) 
+cte = rep(1, length(price))
+M = cbind(cte, lotsize, bedrooms)
+CVs(M)  # la no esencial no es preocupante
+VIF(M)  # la esencial no es preocupante
+CNs(M)  # mismas conclusiones de antes
+```
+
+### Ejercicio 9
+
+*En la base de datos __theil__ de la librería de R __multiColl__ se tiene información, entre otras variables, sobre el consumo de textiles (denominada __consume__ y actúa como variable dependiente del modelo de regresión), los ingresos (denominada __income__) y el índice de precios de los textiles (denominada __relprice__). Para más detalles ejecutar help(theil).*
+
+*Escriba el código que permita determinar si el grado de multicolinealidad existente en el modelo planteado es preocupante.*
+
+```{r ejer-9, exercise=TRUE, exercise.lines = 9}
+library(multiColl)
+data(theil)
+head(theil, n=10)
+```
+
+```{r ejer-9-hint}
+library(multiColl)
+data(theil)
+head(theil, n=10)
+cte = rep(1, nrow(theil))
+M = cbind(cte, theil[,3], theil[,4])
+CVs(M)  # la no esencial es preocupante, siendo 'income' la responsable
+VIF(M)  # la esencial no es preocupante
+CNs(M)  # mismas conclusiones de antes
+```
+
+*Especifique como resolvería el problema y compruebe que éste ha sido resuelto.*
+
+```{r ejer-9-bis, exercise=TRUE, exercise.lines = 9}
+
+```
+
+```{r ejer-9-bis-hint}
+income_c = theil[,3] - mean(theil[,3])
+M_c = cbind(cte, income_c, theil[,4])
+CVs(M_c)  # la no esencial no es preocupante
+VIF(M_c)  # la esencial no es preocupante, además, estos valores no han cambiado con respecto a los anteriores (cosa que ya sabíamos)
+CNs(M_c)  # mismas conclusiones de antes
+```
+
+### Ejercicio 10
+
+*En la base de datos __KG__ de la librería de R __multiColl__ se tiene información, entre otras variables, sobre el consumo doméstico (denominada __consumption__ y actúa como variable dependiente del modelo de regresión), los ingresos salariales (denominada __wage.income__), ingresos salariales no agrícolas (denominada __non.farm.income__) y los ingresos salariales agrícolas (denominada __farm.income__). Para más detalles ejecutar help(KG).*
+
+*Escriba el código que permita ajustar el modelo planteado. ¿Observa alguna contradicción?*
+
+```{r ejer-10, exercise=TRUE, exercise.lines = 9}
+library(multiColl)
+data(KG)
+head(KG, n=10)
+```
+
+```{r ejer-10-hint}
+library(multiColl)
+data(KG)
+head(KG, n=10)
+consumption = KG[,1]
+wi = KG[,2]
+nfi = KG[,3]
+fi = KG[,4]
+modelo = lm(consumption~wi+nfi+fi)
+summary(modelo)   # existe contradicción entre los contrastes de significación individual y conjunta 
+```
+
+*Escriba el código que permita determinar si el grado de multicolinealidad existente en el modelo planteado es preocupante.*
+
+```{r ejer-10-bis, exercise=TRUE, exercise.lines = 9}
+
+```
+
+```{r ejer-10-bis-hint}
+cte = rep(1, length(consumption))
+M = cbind(cte, wi, nfi, fi)
+CVs(M)  # la no esencial no es preocupante
+VIF(M)  # la esencial es preocupante
+CNs(M)  # mismas conclusiones de antes
+```

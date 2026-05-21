@@ -1,0 +1,130 @@
+---
+title: "Introducción a la Econometría"
+output: learnr::tutorial
+runtime: shiny_prerendered
+description: "Román Salmerón Gómez"
+---
+
+```{r setup, include=FALSE}
+library(learnr)
+knitr::opts_chunk$set(echo = FALSE)
+# ver https://digibug.ugr.es/bitstream/handle/10481/89703/01%20Econometr%c3%ada%20-%20Tema%201.pdf?sequence=1&isAllowed=y
+```
+
+## Pruebas tipo test
+
+*Sólo hay una opción corrrecta en cada una de las siguientes preguntas.* 
+
+*Para reiniciar la prueba pulse sobre __Star Over__.*
+
+### Ejercicio 1: Econometría, modelo económico y econométrico
+
+```{r ejer-1}
+quiz(
+  question("¿Qué es la Econometría?", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("Una rama de la Economía que sólo tiene como objetivo refutar/respaldar los conocimientos de la Teoría Económica.", correct = FALSE),
+           answer("Una rama de la Economía que cuantifica relaciones entre variables de interés a partir de la estimación de signos y magnitudes, las cuales permiten refutar/respaldar los conocimientos de la teoría sobre dichas variables.", correct = TRUE),
+           answer("Una rama de la Economía que sólo tiene como objetivo obtener signos y magnitudes que permitan cuantificar relaciones entre las variables de interés.", correct = FALSE)
+  ),
+  #
+  question("Un modelo económico es...", allow_retry = TRUE, random_answer_order = TRUE, 
+    answer("...una representación detallada de la realidad económica que se basa en la opinión de un experto en economía.", correct = FALSE),
+    answer("...una representación simplificada de la realidad económica en la que se especifica, por ejemplo, si la relación es lineal o si tiene que haber perturbación aleatoria.", correct = FALSE),
+    answer("...una especificación que contiene todos los elementos necesarios para ser estudiado desde un punto de vista empírico.", correct = FALSE),
+    answer("...una representación simplificada de la realidad económica mediante la expresión matemática de una determinada teoría económica.", correct = TRUE)
+  ),
+  #
+  question("Un modelo econométrico es...", allow_retry = TRUE, random_answer_order = TRUE, 
+    answer("...un modelo económico en el que siempre se especifica que la relación entre las variables consideradas es lineal.", correct = FALSE),
+    answer("...lo mismo que un modelo económico, no hay diferencia alguna entre ambos.", correct = FALSE),
+    answer("...un modelo económico donde hay que decidir si se incluye la perturbación aleatoria.", correct = FALSE),
+    answer("...un modelo económico en el que se ha especificado, por ejemplo, el tipo de relación entre las variables consideradas, el número de éstas y la introducción de la perturbación aleatoria.", correct = TRUE)
+  ),
+  #
+  question("Indique la afirmación correcta", allow_retry = TRUE, random_answer_order = TRUE, 
+    answer("Un modelo económico es aquel en el que se especifica, por ejemplo, que el consumo es una función de la renta (consumo=f(renta)) y el modelo econométrico es aquel en el que se establece que la relación entre las variables anteriores es lineal (consumo = a + b*renta).", correct = FALSE),
+    answer("Un modelo económico es aquel en el que se especifica, por ejemplo, que el consumo es una función de la renta (consumo=f(renta)) y el modelo econométrico es aquel en el que se establece que se ha de incluir la perturbación aleatoria (consumo = renta + u).", correct = FALSE),
+    answer("Un modelo económico es aquel en el que se especifica, por ejemplo, que el consumo es una función de la renta (consumo=f(renta)) y el modelo econométrico es aquel en el que se establece que la relación entre las variables anteriores es lineal y se incluye la perturbación aleatoria (consumo = a + b*renta + u).", correct = TRUE)
+  ),
+  #
+  question("¿Por qué se ha de incluir la perturbación aleatoria en el modelo econométrico?", allow_retry = TRUE, random_answer_order = TRUE, 
+    answer("Porque es el elemento que lo diferencia del modelo económico.", correct = FALSE),
+    answer("Porque la realidad es compleja al haber factores no observables, por lo que el modelo sería rígido e inútil sin el término de error (opción de ChatGPT).", correct = FALSE),
+    answer("Porque al ser el modelo económico una representación simplificada de la realidad, es posible que haya información no recogida (por ignorancia o incapacidad) en las variables consideradas pero sí por la perturbación aleatoria.", correct = TRUE),
+    answer("Porque es el elemento que permite obtener los signos que refutan/respaldan a la teoría económica.", correct = FALSE)
+  ),
+  caption = ""
+)
+```
+
+### Ejercicio 2: Fases del método econométrico 
+
+
+```{r ejer-2}
+quiz(
+  question("En la fase de especificación del método econométrico...", allow_retry = TRUE, random_answer_order = TRUE, 
+    answer("...debe decidirse únicamente el número de ecuciones que forman el modelo econométrico.", correct = FALSE),
+    answer("...se propone la forma matemática exacta de la relación existente entre las variables y número de ecuaciones propuestas en el modelo económico y la perturbación aleatoria.", correct = TRUE),
+    answer("...se obtienen los valores numéricos de las cantidades constantes del modelo econométrico.", correct = FALSE),
+    answer("...se propone la forma matemática exacta de la relación existente entre las variables y la perturbación aleatoria sin el apoyo de la teoría Económica ya que ésta sólo se usa en el modelo económico.", correct = FALSE)
+  ),
+  #
+  question("En la fase de especificación del método econométrico...", allow_retry = TRUE, random_answer_order = TRUE, 
+    answer("...se especifican las variables que forman el modelo, distinguiendo entre las observables (sobre las que se dispone de información empírica) y no observables (la perturbación aleatoria).", correct = FALSE),
+    answer("...se distingue entre variables dependientes/explicadas/endógenas (aquellas influidas por otras) e independientes/explicativas/exógenas/predeterminadas (aquellas no influidas por otras).", correct = FALSE),
+    answer("...se determinan las cantidades fijas/constantes del modelo (coeficientes asociados a las variables no influidas por otras y varianza de la perturbación aleatoria) que han de estimarse en la fase de estimación.", correct = FALSE),
+    answer("Todas las opciones restantes son correctas, luego hay que seleccionar esta.", correct = TRUE)
+  ),
+  #
+  question("En la fase de estimación del método econométrico...", allow_retry = TRUE, random_answer_order = TRUE, 
+    answer("...se obtienen los valores numéricos de las cantidades constantes del modelo econométrico a partir de la información empírica disponible.", correct = TRUE),
+    answer("...se obtienen los valores numéricos de las cantidades constantes del modelo económico.", correct = FALSE),
+    answer("...siempre se usa el Método de Mínimos Cuadrados Ordinarios para obtener los valores numéricos de las cantidades constantes del modelo econométrico.", correct = FALSE)
+  ),
+  #
+  question("En la fase de validación del método econométrico...", allow_retry = TRUE, random_answer_order = TRUE, 
+    answer("...se evalúan los resultados en la etapa de estimación para modificar, si es necesario, el modelo en la etapa de especificación para que se obtengan los resultados que indican la teoría Económica.", correct = FALSE),
+    answer("...se evalúan los resultados en la etapa de estimación para determinar si éstos son aceptables desde el punto de vista estadístico independientemente de que respalden a la teoría Económica subyacente.", correct = TRUE),
+    answer("...se contrasta si las variables consideradas son significativas.", correct = FALSE),
+    answer("...se garantiza la validez de la inferencia realizada, por ejemplo, que los estimadores sean insesgados (opción de ChatGPT).", correct = FALSE)
+  ),
+  #
+  question("En la fase de explotación del método econométrico...", allow_retry = TRUE, random_answer_order = TRUE, 
+    answer("...se usa el modelo para realizar predicción una vez determinado previamente que es válido.", correct = TRUE),
+    answer("...se usa el modelo para realizar predicción independientemente de que sea válido.", correct = FALSE),
+    answer("...se puede determinar que el modelo no es válido si las predicciones que proporciona son muy buenas.", correct = FALSE)
+  ), caption = ""
+)
+```
+
+### Ejercicio 3: Naturaleza de la información utilizada
+
+```{r ejer-3}
+quiz(
+  question("Los datos de corte transversal 0 de sección cruzada...", allow_retry = TRUE, random_answer_order = TRUE, 
+    answer("...son un conjunto de datos formado por unidades (individuos, empresas, regiones, etc) observadas en un momento determinado (día, mes, trimestre, año, etc).", correct = TRUE),
+    answer("...son un conjunto de datos formado por observaciones de una misma variable a lo largo del tiempo.", correct = FALSE),
+    answer("...son un conjunto de datos que combinan una dimensión temporal con otra transversal.", correct = FALSE)
+  ),
+  #
+  question("Los datos de series temporales...", allow_retry = TRUE, random_answer_order = TRUE, 
+    answer("...son lo que se conoce como una fotografía del modelo en un determinado país/empresa/individuo.", correct = FALSE),
+    answer("...son un conjunto de datos formado por observaciones de una misma variable a lo largo del tiempo. Como ejemplo se tiene el consumo mensual de una familia a lo largo de un lustro.", correct = TRUE),
+    answer("... son un conjunto de datos formado por unidades observadas en un momento determinado. Como ejemplo se tiene el PIB de los países de la Comunidad Econímica Europea en un año concreto.", correct = FALSE),
+    answer("...son un conjunto de datos formado por observaciones de una misma variable a lo largo del tiempo. Como ejemplo se tiene el gasto en sanidad de las distintas Comunidades Autónomas en más de un año.", correct = FALSE)
+  ),
+  #
+question("Los datos de panel/longitudinales...", allow_retry = TRUE, random_answer_order = TRUE, 
+    answer("...son lo que se conoce como una fotografía del modelo en un momento determinado de tiempo.", correct = FALSE),
+    answer("...son un conjunto de datos que combinan una dimensión temporal (series temporales) con otra transversal (sección cruzada).", correct = TRUE),
+    answer("...son un conjunto de datos formado por observaciones de una misma variable a lo largo del tiempo. Como ejemplo se tiene el valor añadido bruto trimestral de un determinado sector en una década.", correct = FALSE),
+    answer("...son un conjunto de datos formado por unidades observadas en un momento determinado. Como ejemplo se tiene el gasto en sanidad de las distintas Comunidades Autónomas en más de un año.", correct = FALSE)
+  ),
+  #
+  question("En la fase de estimación del método econométrico...", allow_retry = TRUE, random_answer_order = TRUE, 
+    answer("...es conveniente adecuar el método de estimación a usar dependiendo de la naturaleza de la información disponible.", correct = TRUE),
+    answer("...se usa siempre el mismo método de estimación independientemente de la naturaleza de la información disponible.", correct = FALSE),
+    answer("...no hay que tener en cuenta la naturaleza de la información disponible.", correct = FALSE)
+  ), caption = ""
+)
+```

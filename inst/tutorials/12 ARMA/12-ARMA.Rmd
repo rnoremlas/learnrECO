@@ -1,0 +1,366 @@
+---
+title: "Procesos autorregresivos y de medias móviles estacionarios"
+output: learnr::tutorial
+runtime: shiny_prerendered
+description: "Román Salmerón Gómez"
+---
+
+```{r setup, include=FALSE}
+library(learnr)
+knitr::opts_chunk$set(echo = FALSE)
+
+d <- c(5.13, 5.23, 5.53, 6.27, 6.80, 7.00, 6.77, 6.20, 5.63, 5.53,   # pongo aquí los datos para que estén disponibles en todos los chunks
+5.57, 5.53, 5.77, 5.73, 5.50, 5.57, 5.47, 5.20, 5.00, 4.97,
+4.90, 4.67, 4.37, 4.10, 3.87, 3.83, 3.77, 3.70, 3.83, 3.83,
+3.80, 3.90, 3.73, 3.57, 3.53, 3.40, 3.40, 3.43, 3.57, 3.57,
+4.17, 4.77, 5.17, 5.83, 5.93, 5.90, 6.03, 5.93, 5.77, 5.70,
+5.57, 5.37, 4.93, 4.93, 4.80, 4.77, 5.13, 5.20, 5.63, 6.60,
+8.27, 8.87, 8.47, 8.30, 7.73, 7.57, 7.73, 7.77, 7.50, 7.13,
+6.90, 6.67, 6.33, 6.00, 6.03, 5.90, 5.87, 5.70, 5.87, 5.97,
+6.30, 7.33, 7.67, 7.40, 7.43, 7.40, 7.40, 8.23, 8.83, 9.43,
+9.90, 10.67, 10.37, 10.13, 9.37, 8.53, 7.87, 7.43, 7.43, 7.30,
+7.23, 7.30, 7.20, 7.03, 7.03, 7.17, 6.97, 6.83, 6.60, 6.27,
+6.00, 5.83, 5.70, 5.47, 5.47, 5.33, 5.20, 5.23, 5.23, 5.37,
+5.30, 5.33, 5.70, 6.13, 6.60, 6.83, 6.87, 7.10, 7.37, 7.60,
+7.63, 7.37, 7.13, 7.07, 6.80, 6.63, 6.57, 6.20, 6.00, 5.63,
+5.47, 5.67, 5.67, 5.57, 5.53, 5.50, 5.27, 5.33, 5.23, 5.00,
+4.87, 4.67, 4.63, 4.40, 4.53, 4.43, 4.30, 4.27, 4.23, 4.07,
+4.03, 3.93, 4.00, 3.90, 4.23, 4.40, 4.83, 5.50, 5.70, 5.83,
+5.73, 5.87, 5.87, 6.13, 6.13, 5.83, 5.70, 5.60, 5.43, 5.43,
+5.30, 5.10, 4.97, 4.97, 4.73, 4.63, 4.63, 4.43, 4.50, 4.50,
+4.67, 4.80, 5.00, 5.33, 6.00, 6.87, 8.27, 9.30, 9.63, 9.93,
+9.83, 9.63, 9.50, 9.53, 9.00, 9.03, 9.00, 8.67, 8.27, 8.17,
+8.03, 7.83)
+
+pib <- c(0.60805, -0.29348, -0.68832, -0.86596, 0.66890, 0.65094, 0.25183, -0.55413, # idem
+0.49096, 0.07027, 0.21739, -0.50926, -1.33145, -0.08494, -0.04007, 0.71636,
+0.92970, 1.33761, -1.60201, -0.26120, -1.43582, -1.92584, -2.76275, -1.46432,
+-2.52801, -2.30219, -3.11410, -4.18729, -3.07305, -2.92052, -3.48899, -1.81966,
+-2.78675, -1.66346, -1.45849, -2.89374, -2.77409, -2.55165, -0.77436, -0.54846,
+-0.32929, -0.68856, -0.89505, -1.57276, -1.89883, -2.13307, -2.16622, -2.67634,
+-3.16995, -2.24711, -0.17955, 0.67427, -1.03917, 0.57017, 1.11764, -0.25582,
+-0.75962, 0.19498, 0.51219, 1.25647, 1.15718, 1.00543, 0.05498, -1.79172,
+-1.63807, -0.01359, 0.57340, 0.40688, -0.06268, 0.74970, -0.32591, 1.04564,
+0.60630, -0.74969, -0.54313, -0.47368, -0.13534, 0.03026, -1.80925, -0.34064,
+-0.35629, -0.07093, 0.74281, 0.03233, -1.66619, -1.09669, -1.27188, -0.69013,
+0.78493, -0.42747, 2.52850, 2.68219, 1.76071, 0.95314, 0.82538, -0.23787,
+0.03803, 0.50890, 1.20525, 1.38297)
+```
+
+## Parte 1: procesos ARMA
+
+*Sólo hay una opción corrrecta en cada una de las siguientes preguntas. Para reiniciar la prueba pulse sobre __Star Over__.*
+
+*Os recomendamos que investiguéis aquellos comandos que no conozcáis usando la ayuda de **R**. Por ejemplo: help(lm).*
+
+### Ejercicio 1: ARMA(p, q)
+
+*Un proceso autorregresivo y de medias móviles de órdenes p y q responde a la siguiente expresión:
+$$\phi_{p}(B) Y_{t} = \delta + \theta_{q}(B) \varepsilon_{t},$$
+donde $\phi_{p}(B) = 1 - \phi_{1} B - \cdots - \phi_{p} B^{p}$, $\theta_{q}(B) = 1 + \theta_{1} B + \cdots + \theta_{q} B^{q}$ y $\delta$ es una contante.*
+
+
+```{r ejer-1}
+quiz(
+  question("Indique la afirmación incorrecta:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("El teorema de Wold indica que cualquier proceso no estacionario puede expresarse como un proceso ARMA.", correct = TRUE),
+           answer("Un proceso ARMA es estacionario sí, y sólo sí, el módulo de cada una de las raíces del polinomio autorregresivo es superior a uno.", correct = FALSE),
+           answer("Un proceso ARMA es invertible sí, y sólo sí, el módulo de cada una de las raíces del polinomio de medias móviles es superior a uno.", correct = FALSE),
+           answer("Un proceso ARMA estacionario tiene media y varianza constantes.", correct = FALSE)
+  ),
+  question("Un proceso ARMA...", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("es la generalización de los procesos autorregresivos y de medias móviles puros, por lo que éstos son casos particulares del ARMA.", correct = TRUE),
+           answer("siempre se puede expresar como un proceso MA infinito convergente.", correct = FALSE),
+           answer("siempre se puede expresar como un proceso AR infinito convergente.", correct = FALSE),
+           answer("verifica que su función de autocorrelación simple y parcial se cortan.", correct = FALSE)
+  ),
+  question("A la hora de identificar un proceso estacionario hay que tener presente que:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("Un proceso ARMA verifica que su función de autocorrelación simple y parcial decrecen.", correct = TRUE),
+           answer("Un proceso AR es un ARMA donde la función de autocorrelación simple se corta y la parcial decrece.", correct = FALSE),
+           answer("Un proceso MA es un ARMA donde la función de autocorrelación simple decrece y la parcial se corta.", correct = FALSE),
+           answer("Un proceso ARMA verifica que su función de autocorrelación simple y parcial se cortan.", correct = FALSE)
+  ),
+  caption = ""
+)
+```
+
+### Ejercicio 2: algunos comandos de R
+
+
+```{r ejer-2}
+quiz(
+  question("Para comprobar si se verifica la condición de estacionariedad/invertibilidad usaría:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("de forma combinada el comando 'polyroot' para obtener las raíces y el comando 'Mod' para calcular su módulo.", correct = TRUE),
+           answer("únicamente el comando 'Mod'.", correct = FALSE),
+           answer("únicamente el comando 'polyroot'.", correct = FALSE),
+           answer("el comando 'ARMAtoMA'.", correct = FALSE)
+  ),
+  question("Para obtener la versión AR infinito de un proceso ARMA estacionario/invertible", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("usaría el comando 'ARMAtoAR'.", correct = TRUE),
+           answer("usaría el comando 'ARMAtoMA'.", correct = FALSE),
+           answer("usaría el comando 'polyroot'.", correct = FALSE),
+           answer("ninguna de las restantes es correcta.", correct = FALSE)
+  ),
+  question("Para identificar un proceso estacionario:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("usaría el comando 'pacf' para obtener la función de autocorrelación parcial.", correct = TRUE),
+           answer("usaría el comando 'acf' para obtener la función de autocorrelación parcial.", correct = FALSE),
+           answer("usaría el comando 'pacf' para obtener la función de autocorrelación simple.", correct = FALSE),
+           answer("usaría el comando 'Arima' para obtener la estimación del proceso.", correct = FALSE)
+  ), 
+  question("Una vez estimado el proceso identificado:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("usaría el comando 'checkresiduals' para comprobar si se verifica que los errores obtenidos son ruido blanco.", correct = TRUE),
+           answer("usaría el comando 'Arima' para obtener la estimación del proceso.", correct = FALSE),
+           answer("usaría el comando 'checkresiduals' para comprobar si los coeficientes son significativamente distintos de cero.", correct = FALSE),
+           answer("usaría el comando 'coeftest' para comprobar si se verifica que los errores obtenidos son ruido blanco.", correct = FALSE)
+  ), question("Una vez validado el proceso identificado...", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("usaría el comando 'forecast' para realizar predicción.", correct = TRUE),
+           answer("usaría el comando 'Arima' para obtener la estimación del proceso.", correct = FALSE),
+           answer("usaría el comando 'acf' para obtener la función de autocorrelación simple y el comando 'pacf' para obtener la función de autocorrelación parcial.", correct = FALSE),
+           answer("usaría el comando 'checkresiduals' para comprobar si se verifica que los errores obtenidos son ruido blanco.", correct = FALSE)
+  ), caption = ""
+)
+```
+
+
+## Parte 2: trabajamos con R
+
+*Para poder trabajar correctamente en los siguientes ejercicios, ha de asegurarse que están instalados los paquetes __forecast__, __lmtest__ y __astsa__.*
+
+*Para reiniciar la prueba pulse sobre __Star Over__.*
+
+*Os recomendamos que investiguéis aquellos comandos que no conozcáis usando la ayuda de **R**. Por ejemplo: help(abline).*
+
+### Ejercicio 3
+
+*A continuación se tienen los datos de desempleo desde el timer trimestre de 1960 en Springfield: 5.13, 5.23, 5.53, 6.27, 6.80, 7.00, 6.77, 6.20, 5.63, 5.53, 5.57, 5.53, 5.77, 5.73, 5.50, 5.57, 5.47, 5.20, 5.00, 4.97, 4.90, 4.67, 4.37, 4.10, 3.87, 3.83, 3.77, 3.70, 3.83, 3.83, 3.80, 3.90, 3.73, 3.57, 3.53, 3.40, 3.40, 3.43, 3.57, 3.57, 4.17, 4.77, 5.17, 5.83, 5.93, 5.90, 6.03, 5.93, 5.77, 5.70, 5.57, 5.37, 4.93, 4.93, 4.80, 4.77, 5.13, 5.20, 5.63, 6.60, 8.27, 8.87, 8.47, 8.30, 7.73, 7.57, 7.73, 7.77, 7.50, 7.13, 6.90, 6.67, 6.33, 6.00, 6.03, 5.90, 5.87, 5.70, 5.87, 5.97, 6.30, 7.33, 7.67, 7.40, 7.43, 7.40, 7.40, 8.23, 8.83, 9.43, 9.90, 10.67, 10.37, 10.13, 9.37, 8.53, 7.87, 7.43, 7.43, 7.30, 7.23, 7.30, 7.20, 7.03, 7.03, 7.17, 6.97, 6.83, 6.60, 6.27, 6.00, 5.83, 5.70, 5.47, 5.47, 5.33, 5.20, 5.23, 5.23, 5.37, 5.30, 5.33, 5.70, 6.13, 6.60, 6.83, 6.87, 7.10, 7.37, 7.60, 7.63, 7.37, 7.13, 7.07, 6.80, 6.63, 6.57, 6.20, 6.00, 5.63, 5.47, 5.67, 5.67, 5.57, 5.53, 5.50, 5.27, 5.33, 5.23, 5.00, 4.87, 4.67, 4.63, 4.40, 4.53, 4.43, 4.30, 4.27, 4.23, 4.07, 4.03, 3.93, 4.00, 3.90, 4.23, 4.40, 4.83, 5.50, 5.70, 5.83, 5.73, 5.87, 5.87, 6.13, 6.13, 5.83, 5.70, 5.60, 5.43, 5.43, 5.30, 5.10, 4.97, 4.97, 4.73, 4.63, 4.63, 4.43, 4.50, 4.50, 4.67, 4.80, 5.00, 5.33, 6.00, 6.87, 8.27, 9.30, 9.63, 9.93, 9.83, 9.63, 9.50, 9.53, 9.00, 9.03, 9.00, 8.67, 8.27, 8.17, 8.03, 7.83.*
+
+*Realice predicción para tres periodos futuros a partir del modelo identificado que considere más oportuno.*
+
+*Para ello, en primer lugar, identifique un modelo. Como sugerencia, represente los datos...*.
+
+```{r ejer-5, exercise=TRUE, exercise.lines = 20, exercise.eval=TRUE}
+d <- c(5.13, 5.23, 5.53, 6.27, 6.80, 7.00, 6.77, 6.20, 5.63, 5.53,
+5.57, 5.53, 5.77, 5.73, 5.50, 5.57, 5.47, 5.20, 5.00, 4.97,
+4.90, 4.67, 4.37, 4.10, 3.87, 3.83, 3.77, 3.70, 3.83, 3.83,
+3.80, 3.90, 3.73, 3.57, 3.53, 3.40, 3.40, 3.43, 3.57, 3.57,
+4.17, 4.77, 5.17, 5.83, 5.93, 5.90, 6.03, 5.93, 5.77, 5.70,
+5.57, 5.37, 4.93, 4.93, 4.80, 4.77, 5.13, 5.20, 5.63, 6.60,
+8.27, 8.87, 8.47, 8.30, 7.73, 7.57, 7.73, 7.77, 7.50, 7.13,
+6.90, 6.67, 6.33, 6.00, 6.03, 5.90, 5.87, 5.70, 5.87, 5.97,
+6.30, 7.33, 7.67, 7.40, 7.43, 7.40, 7.40, 8.23, 8.83, 9.43,
+9.90, 10.67, 10.37, 10.13, 9.37, 8.53, 7.87, 7.43, 7.43, 7.30,
+7.23, 7.30, 7.20, 7.03, 7.03, 7.17, 6.97, 6.83, 6.60, 6.27,
+6.00, 5.83, 5.70, 5.47, 5.47, 5.33, 5.20, 5.23, 5.23, 5.37,
+5.30, 5.33, 5.70, 6.13, 6.60, 6.83, 6.87, 7.10, 7.37, 7.60,
+7.63, 7.37, 7.13, 7.07, 6.80, 6.63, 6.57, 6.20, 6.00, 5.63,
+5.47, 5.67, 5.67, 5.57, 5.53, 5.50, 5.27, 5.33, 5.23, 5.00,
+4.87, 4.67, 4.63, 4.40, 4.53, 4.43, 4.30, 4.27, 4.23, 4.07,
+4.03, 3.93, 4.00, 3.90, 4.23, 4.40, 4.83, 5.50, 5.70, 5.83,
+5.73, 5.87, 5.87, 6.13, 6.13, 5.83, 5.70, 5.60, 5.43, 5.43,
+5.30, 5.10, 4.97, 4.97, 4.73, 4.63, 4.63, 4.43, 4.50, 4.50,
+4.67, 4.80, 5.00, 5.33, 6.00, 6.87, 8.27, 9.30, 9.63, 9.93,
+9.83, 9.63, 9.50, 9.53, 9.00, 9.03, 9.00, 8.67, 8.27, 8.17,
+8.03, 7.83)
+```
+
+```{r ejer-5-hint}
+d <- c(5.13, 5.23, 5.53, 6.27, 6.80, 7.00, 6.77, 6.20, 5.63, 5.53,
+5.57, 5.53, 5.77, 5.73, 5.50, 5.57, 5.47, 5.20, 5.00, 4.97,
+4.90, 4.67, 4.37, 4.10, 3.87, 3.83, 3.77, 3.70, 3.83, 3.83,
+3.80, 3.90, 3.73, 3.57, 3.53, 3.40, 3.40, 3.43, 3.57, 3.57,
+4.17, 4.77, 5.17, 5.83, 5.93, 5.90, 6.03, 5.93, 5.77, 5.70,
+5.57, 5.37, 4.93, 4.93, 4.80, 4.77, 5.13, 5.20, 5.63, 6.60,
+8.27, 8.87, 8.47, 8.30, 7.73, 7.57, 7.73, 7.77, 7.50, 7.13,
+6.90, 6.67, 6.33, 6.00, 6.03, 5.90, 5.87, 5.70, 5.87, 5.97,
+6.30, 7.33, 7.67, 7.40, 7.43, 7.40, 7.40, 8.23, 8.83, 9.43,
+9.90, 10.67, 10.37, 10.13, 9.37, 8.53, 7.87, 7.43, 7.43, 7.30,
+7.23, 7.30, 7.20, 7.03, 7.03, 7.17, 6.97, 6.83, 6.60, 6.27,
+6.00, 5.83, 5.70, 5.47, 5.47, 5.33, 5.20, 5.23, 5.23, 5.37,
+5.30, 5.33, 5.70, 6.13, 6.60, 6.83, 6.87, 7.10, 7.37, 7.60,
+7.63, 7.37, 7.13, 7.07, 6.80, 6.63, 6.57, 6.20, 6.00, 5.63,
+5.47, 5.67, 5.67, 5.57, 5.53, 5.50, 5.27, 5.33, 5.23, 5.00,
+4.87, 4.67, 4.63, 4.40, 4.53, 4.43, 4.30, 4.27, 4.23, 4.07,
+4.03, 3.93, 4.00, 3.90, 4.23, 4.40, 4.83, 5.50, 5.70, 5.83,
+5.73, 5.87, 5.87, 6.13, 6.13, 5.83, 5.70, 5.60, 5.43, 5.43,
+5.30, 5.10, 4.97, 4.97, 4.73, 4.63, 4.63, 4.43, 4.50, 4.50,
+4.67, 4.80, 5.00, 5.33, 6.00, 6.87, 8.27, 9.30, 9.63, 9.93,
+9.83, 9.63, 9.50, 9.53, 9.00, 9.03, 9.00, 8.67, 8.27, 8.17,
+8.03, 7.83)
+d <- ts(d, start = c(1960, 1), frequency = 4)
+plot(d, main = "Tasa de desempleo (trimestral)", xlab ="Año (trimestre)", ylab = "Desempleo", col = "blue", lwd = 2)
+# parece (aunque a saber) que hay estacionariedad en media y varianza
+```
+
+*... y sus funciones de autoccorelación simple y parcial:*
+
+```{r ejer-5-bis, exercise=TRUE, exercise.lines = 5}
+
+```
+
+```{r ejer-5-bis-hint}
+acf(d, lag.max = 20, xlab = "retardo", ylab = "FAC", main = "")
+pacf(d, xlab = "retardo", ylab = "FACP", lag.max = 20, main = "")
+```
+
+*Obtenga la estimación del modelo propuesto:*
+
+```{r ejer-5-tris, exercise=TRUE, exercise.lines = 5}
+library(forecast)
+```
+
+```{r ejer-5-tris-hint}
+# si bien la función de autocorrelación simple decrece lentamente (lo cual puede ser interpretado como signo de no estacionariedad)
+# apostaremos por un AR(2)
+library(forecast)
+model_AR2 = Arima(d, order=c(2,0,0), include.mean=TRUE)
+model_AR2
+```
+
+*¿Es el modelo estimado válido?*
+
+
+```{r ejer-5-cuatris, exercise=TRUE, exercise.lines = 5}
+library(lmtest)
+```
+
+```{r ejer-5-cuatris-hint}
+library(lmtest)
+model_AR2 = Arima(d, order=c(2,0,0), include.mean=TRUE)
+Mod(polyroot(c(1, -1.6404, 0.678))) # raíces en módulo mayores que 1
+coeftest(model_AR2)                 # todos los coeficientes significativamente distintos de cero
+checkresiduals(model_AR2)           # residuos no tienen comportamiento de ruido blanco
+```
+
+*¿Probarías con otro modelo?*
+
+```{r ejer-5-cinco, exercise=TRUE, exercise.lines = 5}
+library(forecast)
+library(lmtest)
+```
+
+```{r ejer-5-cinco-hint}
+library(forecast)
+library(lmtest)
+model_ARMA = Arima(d, order=c(1,0,1), include.mean=TRUE)
+model_ARMA
+Mod(polyroot(c(1, -09637, 0.5922)))  # raíces en módulo mayores que 1
+coeftest(model_ARMA)                 # todos los coeficientes significativamente distintos de cero
+checkresiduals(model_ARMA)           # residuos no tienen comportamiento de ruido blanco
+```
+
+
+### Ejercicio 4
+
+*A continuación se tienen los datos de la variación anual del PIB desde 1920 en Springfield: 0.60805, -0.29348, -0.68832, -0.86596, 0.66890, 0.65094, 0.25183, -0.55413, 0.49096, 0.07027, 0.21739, -0.50926, -1.33145, -0.08494, -0.04007, 0.71636, 0.92970, 1.33761, -1.60201, -0.26120, -1.43582, -1.92584, -2.76275, -1.46432, -2.52801, -2.30219, -3.11410, -4.18729, -3.07305, -2.92052, -3.48899, -1.81966, -2.78675, -1.66346, -1.45849, -2.89374, -2.77409, -2.55165, -0.77436, -0.54846, -0.32929, -0.68856, -0.89505, -1.57276, -1.89883, -2.13307, -2.16622, -2.67634, -3.16995, -2.24711, -0.17955, 0.67427, -1.03917, 0.57017, 1.11764, -0.25582, -0.75962, 0.19498, 0.51219, 1.25647, 1.15718, 1.00543, 0.05498, -1.79172, -1.63807, -0.01359, 0.57340, 0.40688, -0.06268, 0.74970, -0.32591, 1.04564, 0.60630, -0.74969, -0.54313, -0.47368, -0.13534, 0.03026, -1.80925, -0.34064, -0.35629, -0.07093, 0.74281, 0.03233, -1.66619, -1.09669, -1.27188, -0.69013, 0.78493, -0.42747, 2.52850, 2.68219, 1.76071, 0.95314, 0.82538, -0.23787, 0.03803, 0.50890, 1.20525, 1.38297.*
+
+*Realice predicción para tres periodos futuros a partir del modelo identificado que considere más oportuno.*
+
+*Para ello, en primer lugar, identifique un modelo. Como sugerencia, represente los datos...*.
+
+```{r ejer-4-uno, exercise=TRUE, exercise.lines = 20}
+pib <- c(0.60805, -0.29348, -0.68832, -0.86596, 0.66890, 0.65094, 0.25183, -0.55413,
+0.49096, 0.07027, 0.21739, -0.50926, -1.33145, -0.08494, -0.04007, 0.71636,
+0.92970, 1.33761, -1.60201, -0.26120, -1.43582, -1.92584, -2.76275, -1.46432,
+-2.52801, -2.30219, -3.11410, -4.18729, -3.07305, -2.92052, -3.48899, -1.81966,
+-2.78675, -1.66346, -1.45849, -2.89374, -2.77409, -2.55165, -0.77436, -0.54846,
+-0.32929, -0.68856, -0.89505, -1.57276, -1.89883, -2.13307, -2.16622, -2.67634,
+-3.16995, -2.24711, -0.17955, 0.67427, -1.03917, 0.57017, 1.11764, -0.25582,
+-0.75962, 0.19498, 0.51219, 1.25647, 1.15718, 1.00543, 0.05498, -1.79172,
+-1.63807, -0.01359, 0.57340, 0.40688, -0.06268, 0.74970, -0.32591, 1.04564,
+0.60630, -0.74969, -0.54313, -0.47368, -0.13534, 0.03026, -1.80925, -0.34064,
+-0.35629, -0.07093, 0.74281, 0.03233, -1.66619, -1.09669, -1.27188, -0.69013,
+0.78493, -0.42747, 2.52850, 2.68219, 1.76071, 0.95314, 0.82538, -0.23787,
+0.03803, 0.50890, 1.20525, 1.38297)
+```
+
+```{r ejer-4-uno-hint}
+pib <- c(0.60805, -0.29348, -0.68832, -0.86596, 0.66890, 0.65094, 0.25183, -0.55413,
+0.49096, 0.07027, 0.21739, -0.50926, -1.33145, -0.08494, -0.04007, 0.71636,
+0.92970, 1.33761, -1.60201, -0.26120, -1.43582, -1.92584, -2.76275, -1.46432,
+-2.52801, -2.30219, -3.11410, -4.18729, -3.07305, -2.92052, -3.48899, -1.81966,
+-2.78675, -1.66346, -1.45849, -2.89374, -2.77409, -2.55165, -0.77436, -0.54846,
+-0.32929, -0.68856, -0.89505, -1.57276, -1.89883, -2.13307, -2.16622, -2.67634,
+-3.16995, -2.24711, -0.17955, 0.67427, -1.03917, 0.57017, 1.11764, -0.25582,
+-0.75962, 0.19498, 0.51219, 1.25647, 1.15718, 1.00543, 0.05498, -1.79172,
+-1.63807, -0.01359, 0.57340, 0.40688, -0.06268, 0.74970, -0.32591, 1.04564,
+0.60630, -0.74969, -0.54313, -0.47368, -0.13534, 0.03026, -1.80925, -0.34064,
+-0.35629, -0.07093, 0.74281, 0.03233, -1.66619, -1.09669, -1.27188, -0.69013,
+0.78493, -0.42747, 2.52850, 2.68219, 1.76071, 0.95314, 0.82538, -0.23787,
+0.03803, 0.50890, 1.20525, 1.38297)
+plot(pib, type="b", main = "Tasa de desempleo (trimestral)", xlab ="Año (trimestre)", ylab = "Desempleo", col = "blue", lwd = 2)
+# parece (aunque a saber) que hay estacionariedad en media y varianza
+```
+
+*... y sus funciones de autoccorelación simple y parcial:*
+
+```{r ejer-4-dos, exercise=TRUE, exercise.lines = 5}
+
+```
+
+```{r ejer-4-dos-hint}
+acf(pib, lag.max = 20, xlab = "retardo", ylab = "FAC", main = "")
+pacf(pib, xlab = "retardo", ylab = "FACP", lag.max = 20, main = "")
+```
+
+*Obtenga la estimación del modelo propuesto:*
+
+```{r ejer-4-tris, exercise=TRUE, exercise.lines = 5}
+library(forecast)
+```
+
+```{r ejer-4-tris-hint}
+# si bien la función de autocorrelación simple decrece lentamente (lo cual puede ser interpretado como signo de no estacionariedad)
+# apostaremos por un AR(1)
+library(forecast)
+model_AR1 = Arima(pib, order=c(1,0,0), include.mean=TRUE)
+model_AR1
+```
+
+*¿Es el modelo estimado válido?*
+
+
+```{r ejer-4-cuatris, exercise=TRUE, exercise.lines = 5}
+library(lmtest)
+library(forecast)
+```
+
+```{r ejer-4-cuatris-hint}
+library(lmtest)
+library(forecast)
+model_AR1 = Arima(pib, order=c(1,0,0), include.mean=TRUE)
+Mod(polyroot(c(1, -0.7526))) # raíces en módulo mayores que 1
+coeftest(model_AR1)          # no todos los coeficientes significativamente distintos de cero
+checkresiduals(model_AR1)    # residuos tienen comportamiento de ruido blanco
+```
+
+*¿Se nos ocurre alguna propuesta que corrija el problema detectado?*
+
+```{r ejer-4-cinco, exercise=TRUE, exercise.lines = 5}
+library(lmtest)
+```
+
+```{r ejer-4-cinco-hint}
+library(lmtest)
+library(forecast)
+model_AR1 = Arima(pib, order=c(1,0,0), include.mean=FALSE)
+model_AR1
+Mod(polyroot(c(1, -0.784))) # raíces en módulo mayores que 1
+coeftest(model_AR1)          # no todos los coeficientes significativamente distintos de cero
+checkresiduals(model_AR1)    # residuos tienen comportamiento de ruido blanco
+```
+
+*Si el modelo es válido, ¿predecimos?*
+
+```{r ejer-4-seis, exercise=TRUE, exercise.lines = 5}
+
+```
+
+```{r ejer-4-seis-hint}
+model_AR1 = Arima(pib, order=c(1,0,0), include.mean=FALSE)
+fcast <- forecast(model_AR1, h = 3, level=95)
+print(fcast)
+plot(fcast)
+```
+
+
+

@@ -1,0 +1,178 @@
+---
+title: "Explotación del modelo de regresión lineal"
+output: learnr::tutorial
+runtime: shiny_prerendered
+description: "Román Salmerón Gómez"
+---
+
+```{r setup, include=FALSE}
+library(learnr)
+knitr::opts_chunk$set(echo = FALSE)
+```
+
+## Parte 1: pruebas tipo test
+
+*Sólo hay una opción corrrecta en cada una de las siguientes preguntas. Para reiniciar la prueba pulse sobre __Star Over__.*
+
+*Os recomendamos que investiguéis aquellos comandos que no conozcáis usando la ayuda de **R**. Por ejemplo: help(lm).*
+
+### Ejercicio 1: predicción puntual óptima
+
+
+```{r ejer-1}
+quiz(
+  question("Una vez validado el modelo:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("se puede usar éste para, por ejemplo, obtener predicciones, es decir, obtener valores para la variable dependiente para valores de las variables independientes no presentes en la muestra observada.", correct = TRUE),
+           answer("se ha finalizado el análisis del modelo econométrico ya que su único objetivo es el de relacionar las variables independientes con la dependiente y esto se obtiene dentro de la fase de validación con los contrastes de significación individual.", correct = FALSE),
+           answer("se ha finalizado el análisis del modelo econométrico ya que su único objetivo es el de relacionar las variables independientes con la dependiente y esto se obtiene dentro de la fase de validación con los contrastes de significación conjunta.", correct = FALSE),
+           answer("se pasa a la fase de explotación donde se obtienen estimaciones para los valores observados de la variable dependiente.", correct = FALSE)
+  ),
+  #
+  question("En la fase de explotación:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("se pueden proporcionar predicciones para valores de la variable dependiente desde dos puntos de vista: una estimación puntual y otra por intervalo.", correct = TRUE),
+           answer("consiste en dar una predicción mínima y máxima para la variable dependiente a partir de valores inéditos de las independientes.", correct = FALSE),
+           answer("se usa el predictor puntual óptimo para predecir la variable dependiente, el cual proporciona predicciones sesgadas.", correct = FALSE)
+  ),
+  #
+  question("Indique la afirmación correcta:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("El predictor puntual óptimo es lineal, insesgado y óptimo (es decir, tiene mínima varianza).", correct = TRUE),
+           answer("No es posible calcular la varianza del predictor puntual óptimo ya que es un número.", correct = FALSE),
+           answer("Puesto que el predictor puntual óptimo se obtiene a partir del estimador por mínimos cuadrado ordinarios, tiene una distribución t de Student.", correct = FALSE),
+           answer("Puesto que el predictor puntual óptimo se obtiene a partir del estimador por mínimos cuadrado ordinarios, tiene mínima varianza, es decir, no es óptimo.", correct = FALSE)
+  ),
+  caption = ""
+)
+```
+
+### Ejercicio 2: predicción por intervalo
+
+*Dado los valores $x_{0}$ para las variables independientes, el predictor puntual óptimo $p_{0} = x_{0}^{t} \widehat{\beta}$ verifica que $E[p_{0}] = x_{0}^{t} \beta$ y $Var(p_{0}) = \sigma^{2} \cdot x_{0}^{t} \left( X^{t} X \right)^{-1} x_{0}$.*
+
+*Las siguientes expresiones permiten calcular predicciones mediante intervalo:*
+$$a) \ x_{0}^{t}\widehat{\beta} \pm t_{n-k} \left(1 - \alpha/2 \right) \cdot \widehat{\sigma} \sqrt{x_{0}^{t} \left( X^{t} X \right)^{-1} x_{0}},$$
+$$b) \ x_{0}^{t}\widehat{\beta} \pm t_{n-k} \left(1 - \alpha/2 \right) \cdot \widehat{\sigma} \sqrt{1 + x_{0}^{t} \left( X^{t} X \right)^{-1} x_{0}}.$$
+
+```{r ejer-2}
+quiz(
+  question("Indique la afirmación correcta:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("Puesto que el predictor puntual óptimo depende del estimador por mínimos cuadrados ordinarios, se distribuye según una normal con la media y varianza anteriormente indicada.", correct = TRUE),
+           answer("Puesto que el predictor puntual óptimo depende del estimador por mínimos cuadrados ordinarios, se distribuye según una normal, la cual permite calcular directamente un intervalo de predicción.", correct = FALSE),
+           answer("La normalidad asociada al predictor puntual óptimo no permite calcular un intervalo de predicción ya que éste tiene una media que depende de un parámetro desconocido.", correct = FALSE),
+           answer("La normalidad asociada al predictor puntual óptimo permite calcular directamente un intervalo de predicción centrado en éste.", correct = FALSE)
+  ),
+  #
+  question("Dados unos valores para las variables independientes:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("la expresión a) permite calcular un intervalo de confianza, al nivel uno menos alfa, para el valor esperado de la variable dependiente.", correct = TRUE),
+           answer("la expresión a) permite calcular un intervalo de confianza, al nivel alfa, para el valor esperado de la variable dependiente.", correct = FALSE),
+           answer("la expresión b) permite calcular un intervalo de confianza, al nivel uno menos alfa, para la variable dependiente.", correct = FALSE),
+           answer("la expresión b) permite calcular un intervalo de confianza, al nivel uno menos alfa medios, para la variable dependiente.", correct = FALSE)
+  ),
+  #
+  question("Dados unos valores para las variables independientes:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("la expresión b) permite calcular un intervalo de confianza, al nivel uno menos alfa, para la variable dependiente.", correct = TRUE),
+           answer("la expresión a) permite calcular un intervalo de confianza, al nivel uno menos alfa, para el valor esperado de la variable dependiente.", correct = FALSE),
+           answer("la expresión a) permite calcular un intervalo de confianza, al nivel alfa, para el valor esperado de la variable dependiente.", correct = FALSE),
+           answer("la expresión b) permite calcular un intervalo de confianza, al nivel uno menos alfa medios, para la variable dependiente.", correct = FALSE)
+  ),
+  #
+  caption = ""
+)
+```
+
+
+
+## Parte 2: trabajamos con R
+
+*Para poder trabajar correctamente en los siguientes ejercicios, ha de asegurarse que están instalados los paquetes __carData__, __ggplot2__ y __Ecdat__.*
+
+*Para reiniciar la prueba pulse sobre __Star Over__.*
+
+*Os recomendamos que investiguéis aquellos comandos que no conozcáis usando la ayuda de **R**. Por ejemplo: help(abline).*
+
+### Ejercicio 3
+
+*En la base de datos __Salaries__ de la librería de R __carData__ tiene información sobre 6 variables, entre las que se encuentra el salario de nueve meses (denominada __salary__, medida en dólares) de 397 profesores universitarios, la disciplina (__discipline__, teórica=A o aplicada=B) a la que se dedican, su género (__sex__) o años de servicio (__yrs.service__). Para más detalles ejecutar help(Salaries).*
+
+*Teniendo en cuenta que la variable __disciplina__ se define para que sea igual a 1 cuando la disciplina es teórica y 0 cuando es aplicada, mientras que la variable __genero__ se define para que sea igual a 1 cuando el género es masculino y 0 cuando es femenino, escriba el código que permita obtener el salario mínimo y máximo de un profesor con disciplina teórica y un número medio de años de servicio. ¿Y para el salario esperado de una profesora de disciplina aplicada y con un número de años de servicios mediano?*
+
+```{r ejer-3, exercise=TRUE, exercise.lines = 20}
+library(carData)
+attach(Salaries) 
+disciplina = ifelse(discipline=="A", 1, 0)
+genero = ifelse(sex=="Male", 1, 0)
+```
+
+```{r ejer-3-hint}
+library(carData)
+attach(Salaries) 
+disciplina = ifelse(discipline=="A", 1, 0)
+genero = ifelse(sex=="Male", 1, 0)
+modelo = lm(salary~disciplina+genero+yrs.service)
+sigma = summary(modelo)[[6]]
+XX = crossprod(model.matrix(modelo))
+gl = summary(modelo)[[7]][2]
+# no esperado (con uno)
+x0 = matrix(c(1, 1, 1, mean(yrs.service)), 4, 1)
+p0 = crossprod(x0, modelo$coefficients) # sum(x0*modelo$coefficients)
+varianza = sigma*sqrt(1+t(x0)%*%solve(XX)%*%x0)
+c(p0-qt(0.975, gl)*varianza, p0+qt(0.975, gl)*varianza)
+# esperado (sin uno)
+x0 = matrix(c(1, 0, 0, median(yrs.service)), 4, 1)
+p0 = crossprod(x0, modelo$coefficients) # sum(x0*modelo$coefficients)
+varianza = sigma*sqrt(t(x0)%*%solve(XX)%*%x0)
+c(p0-qt(0.975, gl)*varianza, p0+qt(0.975, gl)*varianza)
+```
+
+
+### Ejercicio 4
+
+*En la base de datos __economics__ de la librería de R __ggplot2__ tiene información sobre 6 variables, entre las que se encuentra el número de desempleados (denominada __unemploy__, medida en miles) en 574 fechas distintas, la duración media del desempleo (denominada __uempmed__, medida en semanas), el total de la población (__pop__, medida también en miles) y el gasto en consumo personal (denominada __pce__, medida en millones de dólares). Para más detalles ejecutar help(economics).*
+
+*Escriba el código que permita calcular el gasto en consumo personal esperado para el número de desempleados mínimo y duración media del desempleo y total de la población iguales a su media. Al 5% de significación, ¿cuáles serían los valores mínimos y máximos?*
+
+```{r ejer-4, exercise=TRUE, exercise.lines = 15}
+library(ggplot2)
+attach(economics) 
+```
+
+```{r ejer-4-hint}
+library(ggplot2)
+attach(economics)  
+modelo = lm(pce~unemploy+uempmed+pop)
+sigma = summary(modelo)[[6]]
+XX = crossprod(model.matrix(modelo))
+gl = summary(modelo)[[7]][2]
+# esperado (sin uno)
+x0 = matrix(c(1, min(unemploy), mean(uempmed), mean(pop)), 4, 1)
+p0 = crossprod(x0, modelo$coefficients) # sum(x0*modelo$coefficients)
+p0
+varianza = sigma*sqrt(t(x0)%*%solve(XX)%*%x0)
+c(p0-qt(0.975, gl)*varianza, p0+qt(0.975, gl)*varianza)
+```
+
+### Ejercicio 5
+
+*En la base de datos __Housing__ de la librería de R __Ecdat__ tiene información, entre otras variables, sobre el precio de cada vivienda (denominada __price__, medida en dólares), el tamaño del terreno de la vivienda (denominada __lotsize__, medida en pies cuadrados) y el número de dormitorios (denominada __bedrooms__). Para más detalles ejecutar help(Housing).*
+
+*Escriba el código que permita calcular el precio de una vivienda con el tamaño máximo y dos dormitorios. Al 10% de significación, ¿cuáles serían los valores mínimos y máximos?*
+
+```{r ejer-5, exercise=TRUE, exercise.lines = 15}
+library(Ecdat)
+attach(Housing) 
+```
+
+```{r ejer-5-hint}
+library(Ecdat)
+attach(Housing) 
+modelo = lm(price~lotsize+bedrooms)   # especial atención a cómo se ha introducido la variable 'airco'
+sigma = summary(modelo)[[6]]
+XX = crossprod(model.matrix(modelo))
+gl = summary(modelo)[[7]][2]
+# no esperado (con uno)
+x0 = matrix(c(1, max(lotsize), 2), 3, 1)
+p0 = crossprod(x0, modelo$coefficients) # sum(x0*modelo$coefficients)
+p0
+varianza = sigma*sqrt(1+t(x0)%*%solve(XX)%*%x0)
+c(p0-qt(0.95, gl)*varianza, p0+qt(0.95, gl)*varianza)
+```
+

@@ -1,0 +1,548 @@
+---
+title: "Tutorial Autocorrelación"
+output: learnr::tutorial
+runtime: shiny_prerendered
+---
+
+```{r setup, include=FALSE}
+library(learnr)
+packageVersion("learnr")
+knitr::opts_chunk$set(echo = FALSE)
+```
+
+## Parte 1: Cuestiones teóricas
+
+
+### Pregunta 1
+```{r ejer-1}
+  question(
+  "¿Qué función devuelve los residuos de un modelo en R?",
+  answer("fitted()"),
+  answer("predict()"),
+  answer("resid()", correct = TRUE),
+  answer("error()"),
+  correct = "Correcto.",
+  incorrect = "Incorrecto."
+  )
+```
+
+### Pregunta 2
+```{r ejer-2}
+  question(
+  "¿Qué se busca detectar al graficar residuos frente al tiempo?",
+    answer("Heterocedasticidad"),
+  answer("Multicolinealidad"),
+  answer("Normalidad"),
+  answer("Autocorrelación", correct = TRUE),
+  correct = "Correcto. ",
+  incorrect = "Incorrecto."
+  )
+
+```
+
+### Pregunta 3
+```{r ejer-3}
+  question(
+  "¿Qué indica una relación clara entre residuos y residuos rezagados?",
+  answer("Normalidad"),
+  answer("Autocorrelación", correct = TRUE),
+  answer("Homoscedasticidad"),
+  answer("Linealidad perfecta"),
+  correct = "Correcto. ",
+  incorrect = "Incorrecto."
+  )
+```
+
+### Pregunta 4
+```{r ejer-4}
+  question(
+  "¿Qué test se usa para detectar autocorrelación en residuos?",
+  answer("Durbin-Watson", correct = TRUE),
+  answer("Breusch-Pagan"),
+  answer("Shapiro-Wilk"),
+  answer("Goldfeld-Quandt"),
+  correct = "Correcto. ",
+  incorrect = "Incorrecto."
+  )
+```
+### Pregunta 5
+```{r ejer-5}
+  question(
+  "Un valor de Durbin-Watson cercano a 2 indica:",
+  answer("No autocorrelación", correct = TRUE),
+  answer("Autocorrelación positiva fuerte"),
+  answer("Heterocedasticidad"),
+  answer("Multicolinealidad"),
+  correct = "Correcto. ",
+  incorrect = "Incorrecto."
+  )
+```
+### Pregunta 6
+```{r ejer-6}
+  question(
+  "¿Qué problema corrige el estimador Prais-Winsten?",
+  answer("Heterocedasticidad"),
+  answer("Autocorrelación en errores", correct = TRUE),
+  answer("Multicolinealidad"),
+  answer("Endogeneidad"),
+  correct = "Correcto. ",
+  incorrect = "Incorrecto."
+  )
+```
+### Pregunta 7
+
+```{r ejer-7}
+  question(
+  "¿Qué paquete se usa para el test de Durbin-Watson?",
+  answer("lmtest", correct = TRUE),
+  answer("ggplot2"),
+  answer("dplyr"),
+  answer("prais"),
+  correct = "Correcto. ",
+  incorrect = "Incorrecto."
+  )
+```
+
+### Pregunta 8
+```{r ejer-8}
+  question(
+  "¿Qué indica un gráfico de residuos completamente aleatorio alrededor de cero en el tiempo?",
+    answer("Autocorrelación positiva"),
+  answer("Heterocedasticidad"),
+  answer("Sesgo del modelo"),
+  answer("No autocorrelación", correct = TRUE),
+  correct = "Correcto. ",
+  incorrect = "Incorrecto."
+  )
+```
+### Pregunta 9
+```{r ejer-9}
+  question(
+  "Si el gráfico de residuos vs residuos rezagados muestra una clara tendencia lineal positiva, ¿qué sugiere?",
+    answer("Autocorrelación negativa"),
+  answer("Homoscedasticidad"),
+  answer("Autocorrelación positiva", correct = TRUE),
+  answer("Normalidad de errores"),
+  correct = "Correcto. ",
+  incorrect = "Incorrecto."
+  )
+```
+### Pregunta 10
+```{r ejer-10}
+  question(
+  "¿Qué indica un gráfico de residuos vs residuos rezagados sin patrón claro?",
+  answer("Ausencia de autocorrelación", correct = TRUE),
+  answer("Autocorrelación fuerte"),
+  answer("Heterocedasticidad"),
+  answer("Multicolinealidad"),
+  correct = "Correcto. ",
+  incorrect = "Incorrecto."
+  )
+```
+### Pregunta 11
+```{r ejer-11}
+  question(
+  "En un gráfico de residuos en el tiempo, una banda horizontal alrededor de cero indica:",
+  answer("No autocorrelación", correct = TRUE),
+  answer("Autocorrelación positiva"),
+  answer("Tendencia temporal"),
+  answer("Heterocedasticidad creciente"),
+  correct = "Correcto. ",
+  incorrect = "Incorrecto."
+  )
+```
+
+### Pregunta 12
+```{r ejer-12}
+  question(
+  "¿Qué tipo de patrón en los residuos es más preocupante para autocorrelación?",
+  answer("Patrón sistemático o tendencia", correct = TRUE),
+  answer("Dispersión aleatoria"),
+  answer("Valores centrados en cero sin estructura"),
+  answer("Ruido blanco"),
+  correct = "Correcto. ",
+  incorrect = "Incorrecto."
+  )
+```
+### Pregunta 13
+```{r ejer-13}
+  question(
+  "¿Qué detecta principalmente el test de Durbin-Watson?",
+  answer("Heterocedasticidad"),
+  answer("Normalidad de errores"),
+  answer("Autocorrelación de primer orden en los residuos", correct = TRUE),
+  answer("Multicolinealidad"),
+  correct = "Correcto. ",
+  incorrect = "Incorrecto."
+  )
+```
+### Pregunta 14
+```{r ejer-14}
+  question(
+  "Si el estadístico Durbin-Watson cercano a cero, ¿qué indica?",
+  answer("Autocorrelación positiva", correct = TRUE),
+  answer("Autocorrelación negativa"),
+  answer("No autocorrelación"),
+  answer("Homoscedasticidad"),
+  correct = "Correcto. ",
+  incorrect = "Incorrecto."
+  )
+```
+### Pregunta 15
+```{r ejer-15}
+  question(
+  "Si el estadístico Durbin-Watson cercano a 4, ¿qué indica?",
+  answer("Autocorrelación positiva"),
+  answer("No autocorrelación"),
+  answer("Autocorrelación negativa", correct = TRUE),
+  answer("Heterocedasticidad"),
+  correct = "Correcto. ",
+  incorrect = "Incorrecto."
+  )
+```
+### Pregunta 16
+```{r ejer-16}
+  question(
+  "¿Cuál es una limitación del test de Durbin-Watson?",
+  answer("Solo sirve para heterocedasticidad"),
+  answer("No es válido si hay variable dependiente rezagada en el modelo", correct = TRUE),
+  answer("Requiere variables categóricas"),
+  answer("No funciona con regresión lineal"),
+  correct = "Correcto. ",
+  incorrect = "Incorrecto."
+  )
+```
+### Pregunta 17
+```{r ejer-17}
+  question(
+  "¿Para qué se utiliza el estadístico h de Durbin?",
+  answer("Detectar heterocedasticidad"),
+  answer("Medir multicolinealidad"),
+  answer("Comprobar normalidad de errores"),
+  answer("Detectar autocorrelación cuando hay variable dependiente rezagada", correct = TRUE),
+  correct = "Correcto. ",
+  incorrect = "Incorrecto."
+  )
+```
+### Pregunta 18
+```{r ejer-18}
+  question(
+  "En un resultado de dwtest(modelo), el p-value es 0.02. ¿Qué se concluye?",
+  answer("No hay autocorrelación"),
+  answer("Hay heterocedasticidad"),
+  answer("El modelo es no lineal"),
+  answer("Existe evidencia de autocorrelación", correct = TRUE),
+  correct = "Correcto. ",
+  incorrect = "Incorrecto."
+  )
+```
+### Pregunta 19
+```{r ejer-19}
+  question(
+  "En el estadístico h de Durbin, ¿qué indica un p-value pequeño (por ejemplo < 0.05)?",
+  answer("Evidencia de autocorrelación en presencia de variable dependiente rezagada", correct = TRUE),
+  answer("No existe autocorrelación"),
+  answer("Hay heterocedasticidad"),
+  answer("El modelo es no lineal"),
+  correct = "Correcto. ",
+  incorrect = "Incorrecto."
+  )
+```
+### Pregunta 20
+```{r ejer-20}
+  question(
+  "¿Qué hace el método de Prais-Winsten respecto a la primera observación?",
+  answer("La elimina del análisis"),
+  answer("La duplica"),
+  answer("La sustituye por la media"),
+  answer("La transforma y la conserva en la estimación", correct = TRUE),
+  correct = "Correcto. ",
+  incorrect = "Incorrecto."
+  )
+```
+### Pregunta 21
+```{r ejer-21}
+  question(
+  "¿Cuál es la principal diferencia entre los métodos Cochrane-Orcutt y Prais-Winsten?",
+  answer("Prais-Winsten conserva y transforma la primera observación, Cochrane-Orcutt la elimina", correct = TRUE),
+  answer("Cochrane-Orcutt corrige heterocedasticidad y Prais-Winsten multicolinealidad"),
+  answer("Ambos eliminan la primera observación"),
+  answer("Prais-Winsten solo se usa en modelos no lineales"),
+  correct = "Correcto. ",
+  incorrect = "Incorrecto."
+  )
+```
+### Pregunta 22
+```{r ejer-22}
+  question(
+  "¿Qué tipo de transformación realiza Prais-Winsten?",
+  answer("Transforma variables a logaritmos automáticamente"),
+  answer("Elimina observaciones influyentes"),
+  answer("Transforma el modelo para eliminar autocorrelación AR(1)", correct = TRUE),
+  answer("Convierte el modelo en series estacionarias sin estimación"),
+  correct = "Correcto. ",
+  incorrect = "Incorrecto."
+  )
+```
+### Pregunta 23
+```{r ejer-23}
+  question(
+  "¿Qué diferencia prais_winsten() de una regresión OLS simple?",
+  answer("Corrige autocorrelación en los errores", correct = TRUE),
+  answer("Elimina variables del modelo automáticamente"),
+  answer("Convierte el modelo en no lineal"),
+  answer("Siempre produce los mismos coeficientes que lm()"),
+  correct = "Correcto. ",
+  incorrect = "Incorrecto."
+  )
+```
+### Pregunta 24
+```{r ejer-24}
+  question(
+  "En prais_winsten(Y ~ X1 + X2, data = datos), ¿es necesario incluir una variable de tiempo en el dataset?",
+  answer("Sí, porque el método requiere ordenar las observaciones temporalmente", correct = TRUE),
+  answer("No, es opcional siempre"),
+  answer("Solo si hay heterocedasticidad"),
+  answer("Solo si el modelo tiene variables categóricas"),
+  correct = "Correcto. ",
+  incorrect = "Incorrecto."
+  )
+```
+### Pregunta 25
+```{r ejer-25}
+  question(
+  "¿Qué ocurre si no se especifica correctamente el argumento index en prais_winsten()?",
+  answer("El modelo siempre falla con error fatal"),
+  answer("Se corrige automáticamente la heterocedasticidad"),
+  answer("Se convierte en regresión logística"),
+  answer("El modelo puede no estimar correctamente la estructura temporal", correct = TRUE),
+  correct = "Correcto. ",
+  incorrect = "Incorrecto."
+  )
+```
+### Pregunta 26
+```{r ejer-26}
+  question(
+  "¿Qué está mal en este código?\n\nprais_winsten(Y ~ X1 + X2, datos, index = \"tiempo\")",
+  
+  answer("El modelo no es válido"),
+  answer("index no existe"),
+  answer("Falta especificar el argumento data = datos", correct = TRUE),
+  answer("Las variables deben ser logarítmicas"),
+  correct = "Correcto. ",
+  incorrect = "Incorrecto."
+  )
+```
+### Pregunta 27
+```{r ejer-27}
+  question(
+  "¿Qué problema hay en este flujo?\n\nprais_winsten(Y ~ X1 + X2, data = datos, index = \"tiempo\")",
+  answer("La variable 'tiempo' debe existir en el dataset antes de estimar el modelo", correct = TRUE),
+  answer("No se puede usar Y"),
+  answer("Falta heterocedasticidad"),
+  answer("lm() no está cargado"),
+  correct = "Correcto. ",
+  incorrect = "Incorrecto."
+  )
+```
+### Pregunta 28
+```{r ejer-28}
+  question(
+  "En el estadístico h de Durbin, ¿qué ocurre si la expresión dentro de la raíz resulta negativa?",
+  answer("No se puede calcular el estadístico h y no es válido el resultado", correct = TRUE),
+  answer("El test indica autocorrelación perfecta"),
+  answer("El modelo es heterocedástico"),
+  answer("Se convierte automáticamente en Durbin-Watson"),
+  correct = "Correcto. ",
+  incorrect = "Incorrecto."
+  )
+```
+### Pregunta 29
+```{r ejer-29}
+  question(
+  "¿En qué situación el test de Durbin-Watson puede no ser concluyente?",
+  answer("Cuando los valores críticos no permiten rechazar ni aceptar la hipótesis nula", correct = TRUE),
+  answer("Cuando hay heterocedasticidad perfecta"),
+  answer("Cuando el modelo es logarítmico"),
+  answer("Cuando no hay intercepto en la regresión"),
+  correct = "Correcto. ",
+  incorrect = "Incorrecto."
+  )
+```
+### Pregunta 30
+```{r ejer-30}
+  question(
+  "Para consultar la tabla de valores críticos del test de Durbin-Watson, ¿qué información es necesaria?",
+  answer("El valor del coeficiente de determinación únicamente"),
+  answer("Solo el estadístico DW calculado"),
+    answer("El número de observaciones, el número de variables explicativas y el nivel de significación", correct = TRUE),
+  answer("El p-value del modelo de regresión"),
+  correct = "Correcto. ",
+  incorrect = "Incorrecto."
+  )
+```
+
+## Parte 2: Trabajamos con R
+
+*Para poder trabajar correctamente en los siguientes ejercicios, ha de asegurarse que están instalados los paquetes __ggplot2__, __lmtest__ y __nlme__.*
+
+*Para reiniciar la prueba pulse sobre __Star Over__.*
+
+*Os recomendamos que investiguéis aquellos comandos que no conozcáis usando la ayuda de **R**. Por ejemplo: help(abline).*
+
+### Ejercicio 1
+
+*En la base de datos __economics__ de la librería de R __ggplot2__ tiene información sobre 6 variables, entre las que se encuentra el número de desempleados (denominada __unemploy__, medida en miles) en 574 fechas distintas, la duración media del desempleo (denominada __uempmed__, medida en semanas), el total de la población (__pop__, medida también en miles) y el gasto en consumo personal (denominada __pce__, medida en millones de dólares). Para más detalles ejecutar help(economics).*
+
+*Escriba el código que permita calcular la estimación de las cantidades constantes del modelo que tiene como variable dependiente al gasto de consumo personal y como independiente al resto de variables mencionadas. Obtenga los residuos y representelos frente al tiempo para detectar la posible existencia de autocorrelación.*
+
+```{r pract-1, exercise=TRUE, exercise.lines = 9}
+library(ggplot2)
+attach(economics) 
+```
+
+```{r pract-1-hint}
+library(ggplot2)
+attach(economics)  
+modelo = lm(pce~unemploy+uempmed+pop)
+residuos <- resid(modelo)
+
+plot(economics$date,
+     residuos,
+     type = "l",
+     main = "Residuos vs tiempo",
+     xlab = "Fecha",
+     ylab = "Residuos")
+
+abline(h = 0, col = "red") ## No se aprecia alternancia de signos, más bien una alternancia de rachas de signos positivos con rachas de signos negativos, lo que hace pensar en una posible autocorrelación positiva. 
+```
+
+*Realice ahora el gráfico de los residuos frente a su retardo.*
+
+```{r pract-1-bis, exercise=TRUE, exercise.lines = 4}
+
+```
+
+```{r pract-1-bis-hint}
+library(ggplot2)
+attach(economics)  
+modelo = lm(pce~unemploy+uempmed+pop)
+residuos <- resid(modelo)
+
+residuos_lag1 <- c(NA, residuos[-length(residuos)])
+
+datos_lag <- data.frame(residuos = residuos,
+                        residuos_lag1 = residuos_lag1)
+
+# Eliminar NA
+datos_lag <- na.omit(datos_lag)
+
+# Gráfico
+plot(datos_lag$residuos_lag1,
+     datos_lag$residuos,
+     pch = 19,
+     xlab = "Residuos (t-1)",
+     ylab = "Residuos (t)",
+     main = "Residuos vs su retardo (lag 1)")
+
+abline(lm(residuos ~ residuos_lag1, data = datos_lag),
+       col = "red",
+       lwd = 2) ## En este gráfico se aprecia una tendencia positiva, que hace pensar en una posible autocorrelación positiva.
+```
+
+*Realiza el contraste de Durbin-Watson*
+
+```{r pract-1-bis2, exercise=TRUE, exercise.lines = 4}
+
+```
+
+```{r pract-1-bis2-hint}
+library(lmtest)
+
+dwtest(modelo) ## El p-valor es prácticamente cero por lo que se rechaza la hipótesis de ausencia de autocorrelación. Además, el valor de D-W cercano a cero hace pensar en autocorrelación positiva, tal y como se intuía en los gráficos.
+```
+
+*Estima el modeloo mediante el método de Prais-Winsten para corregir autocorrelación mediante el paquete __nlme__ que deberá ser instalado previamente*
+
+```{r pract-1-bis3, exercise=TRUE, exercise.lines = 4}
+
+```
+
+```{r pract-1-bis3-hint}
+library(nlme)
+
+modelo_gls <- gls(pce~unemploy+uempmed+pop,
+                  data = economics,
+                  correlation = corAR1())
+
+summary(modelo_gls)
+```
+
+*Verifica que el modelo estimado ha corregido la autocorrelación realizando el gráfico de los residuos frente a su retardo*
+
+```{r pract-1-bis4, exercise=TRUE, exercise.lines = 4}
+
+```
+
+```{r pract-1-bis4-hint}
+
+library(nlme)
+
+modelo_gls <- gls(pce~unemploy+uempmed+pop,
+                  data = economics,
+                  correlation = corAR1())
+res_gls <- resid(modelo_gls)
+# Residuos
+res_gls <- resid(modelo_gls, type = "normalized")
+
+# Crear retardo (lag 1)
+res_gls_lag1 <- c(NA, res_gls[-length(res_gls)])
+
+# Construir dataset
+datos_lag <- data.frame(res_gls = res_gls,
+                        res_gls_lag1 = res_gls_lag1)
+
+# Eliminar NA
+datos_lag <- na.omit(datos_lag)
+
+# Gráfico
+plot(datos_lag$res_gls_lag1,
+     datos_lag$res_gls,
+     pch = 19,
+     xlab = "Residuos GLS (t-1)",
+     ylab = "Residuos GLS (t)",
+     main = "Residuos GLS vs su retardo")
+
+# Línea de referencia (relación lineal)
+abline(lm(res_gls ~ res_gls_lag1, data = datos_lag),
+       col = "red",
+       lwd = 2)# No se ve tendencia alguna en el gráfico por loq ue se intuye que en este modelo se ha corregido la autocorrelación.
+```
+
+*Calcula mediante la expresión teórica de Durbin-Watson el valor del estadístico para reforzar la conclusión del apartado anterior*
+
+```{r pract-1-bis5, exercise=TRUE, exercise.lines = 4}
+
+```
+
+```{r pract-1-bis5-hint}
+# Modelo GLS
+modelo_gls <- gls(pce ~ unemploy + uempmed + pop,
+                  data = economics,
+                  correlation = corAR1())
+
+# Residuos
+res_gls <- resid(modelo_gls, type = "normalized")
+
+# Numerador: sumatoria de diferencias al cuadrado
+num <- sum(diff(res_gls)^2)
+
+# Denominador: sumatoria de residuos al cuadrado
+den <- sum(res_gls^2)
+
+# Estadístico Durbin-Watson manual
+dw_manual <- num / den
+
+dw_manual
+#El valor es cercano a 2, por lo que se confirma que no se peude rechazar la hipótesis nula de ausencia de autocorrelación.
+```

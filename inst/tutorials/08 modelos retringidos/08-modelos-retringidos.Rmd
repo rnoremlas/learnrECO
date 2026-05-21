@@ -1,0 +1,677 @@
+---
+title: "Test General, Modelos No Restringidos (MNR) y Modelos Restringidos (MR)"
+output: learnr::tutorial
+runtime: shiny_prerendered
+description: "Este cuestionario ha sido realizado por Ricardo Gázquez bajo el Proyecto de Innovación Docente PID- , cuyo IP es Román Salmerón Gómez."
+---
+
+```{r setup, include=FALSE}
+library(learnr)
+knitr::opts_chunk$set(echo = FALSE)
+```
+
+## Parte 1: Pruebas teóricas
+
+*Sólo hay una opción corrrecta en cada una de las siguientes preguntas. Para reiniciar la prueba pulse sobre __Star Over__.*
+
+*Os recomendamos que investiguéis aquellos comandos que no conozcáis usando la ayuda de **R**. Por ejemplo: help(lm).*
+
+### Ejercicio 1: Test General y Modelos No Restringidos - Modelos Restringidos
+
+*Considere un modelo de regresión lineal múltiple y un conjunto de restricciones lineales sobre sus parámetros. El contraste general permite comparar un modelo no restringido frente a un modelo restringido mediante un estadístico F de Snedecor.*
+
+
+```{r ejer-1}
+quiz(
+  question("El contraste general sobre un conjunto de restricciones lineales permite:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("comparar un modelo restringido frente a un modelo no restringido para analizar si las restricciones impuestas son compatibles con los datos.", correct = TRUE),
+           answer("determinar si todas las variables del modelo son exógenas.", correct = FALSE),
+           answer("establecer relaciones exactas de causalidad entre las variables.", correct = FALSE),
+           answer("calcular directamente los estimadores por mínimos cuadrados ordinarios.", correct = FALSE)
+  ),
+  #
+  question("En un contraste general, el modelo restringido:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("incorpora restricciones sobre los parámetros del modelo que no aparecen en el modelo no restringido.", correct = TRUE),
+           answer("siempre tiene un mayor número de parámetros que el modelo no restringido.", correct = FALSE),
+           answer("elimina necesariamente el término independiente.", correct = FALSE),
+           answer("coincide siempre con el modelo no restringido.", correct = FALSE)
+  ),
+  #
+  question("Si al realizar el contraste general se rechaza la hipótesis nula:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("las restricciones impuestas por el modelo restringido no son compatibles con la información muestral.", correct = TRUE),
+           answer("el modelo restringido y el no restringido son equivalentes.", correct = FALSE),
+           answer("la suma de cuadrados residual del modelo restringido es menor que la del no restringido.", correct = FALSE),
+           answer("los estimadores MCO dejan de ser insesgados.", correct = FALSE)
+  ),
+  #
+  question("Respecto al estadístico del contraste general:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("sigue una distribución F de Snedecor cuyos grados de libertad dependen del número de restricciones y del tamaño muestral.", correct = TRUE),
+           answer("sigue siempre una distribución normal estándar.", correct = FALSE),
+           answer("solo puede utilizarse cuando existe una única restricción lineal.", correct = FALSE),
+           answer("no depende de las sumas de cuadrados residuales.", correct = FALSE)
+  ),
+  caption = ""
+)
+```
+
+### Ejercicio 2: Test General sobre Restricciones Lineales
+
+*Considere un modelo de regresión lineal múltiple y el contraste general de hipótesis lineales de la forma $H_{0}: R\beta = r$. Este contraste permite analizar conjuntamente varias restricciones sobre los parámetros del modelo.*
+
+
+```{r ejer-2}
+quiz(
+  question("La hipótesis nula en el contraste general de restricciones lineales:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("establece un conjunto de relaciones lineales que deben cumplir los parámetros del modelo.", correct = TRUE),
+           answer("implica necesariamente que todos los parámetros del modelo son iguales a cero.", correct = FALSE),
+           answer("solo puede plantearse para una única restricción.", correct = FALSE),
+           answer("establece siempre que el modelo está mal especificado.", correct = FALSE)
+  ),
+  #
+  question("En el contraste general, el modelo no restringido se caracteriza porque:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("no impone las restricciones establecidas bajo la hipótesis nula.", correct = TRUE),
+           answer("contiene necesariamente menos variables explicativas.", correct = FALSE),
+           answer("obliga a que todos los coeficientes sean distintos de cero.", correct = FALSE),
+           answer("presenta una suma de cuadrados residual mayor que el modelo restringido.", correct = FALSE)
+  ),
+  #
+  question("La diferencia entre las sumas de cuadrados residuales del modelo restringido y no restringido:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("permite construir el estadístico F utilizado en el contraste general.", correct = TRUE),
+           answer("siempre es igual a cero si el modelo está bien especificado.", correct = FALSE),
+           answer("solo puede calcularse cuando hay una única variable explicativa.", correct = FALSE),
+           answer("no tiene relación con el contraste de hipótesis.", correct = FALSE)
+  ),
+  #
+  question("Si no se rechaza la hipótesis nula en un contraste general:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("las restricciones impuestas son compatibles con la información proporcionada por la muestra.", correct = TRUE),
+           answer("el modelo restringido tiene necesariamente menor varianza residual.", correct = FALSE),
+           answer("los parámetros restringidos toman exactamente el valor cero.", correct = FALSE),
+           answer("el modelo no restringido deja de ser válido.", correct = FALSE)
+  ),
+  caption = ""
+)
+```
+
+### Ejercicio 3: Modelos Restringidos y No Restringidos
+
+*En econometría, un modelo restringido incorpora información adicional sobre los parámetros del modelo mediante restricciones lineales. El contraste entre modelos restringidos y no restringidos permite evaluar si dichas restricciones son compatibles con los datos observados.*
+
+```{r ejer-3}
+quiz(
+  question("Un modelo restringido se diferencia de un modelo no restringido porque:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("incorpora restricciones sobre uno o varios parámetros del modelo.", correct = TRUE),
+           answer("elimina necesariamente todas las variables no significativas.", correct = FALSE),
+           answer("siempre presenta mejor ajuste que el modelo no restringido.", correct = FALSE),
+           answer("solo puede utilizarse en modelos con dos variables explicativas.", correct = FALSE)
+  ),
+  #
+  question("En relación con la suma de cuadrados residual (SCR):", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("la SCR del modelo restringido será mayor o igual que la del modelo no restringido.", correct = TRUE),
+           answer("la SCR del modelo restringido siempre es menor que la del modelo no restringido.", correct = FALSE),
+           answer("la SCR no interviene en el contraste entre modelos.", correct = FALSE),
+           answer("la SCR únicamente se utiliza en modelos simples.", correct = FALSE)
+  ),
+  #
+  question("El objetivo principal del contraste entre modelos restringidos y no restringidos es:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("determinar si las restricciones impuestas deterioran significativamente el ajuste del modelo.", correct = TRUE),
+           answer("garantizar que todas las variables explicativas sean significativas individualmente.", correct = FALSE),
+           answer("comprobar que las perturbaciones siguen una distribución uniforme.", correct = FALSE),
+           answer("determinar si existe heterocedasticidad en el modelo.", correct = FALSE)
+  ),
+  #
+  question("Cuando las restricciones impuestas son ciertas:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("el estimador restringido puede presentar mayor eficiencia que el estimador no restringido.", correct = TRUE),
+           answer("el estimador restringido deja de ser lineal.", correct = FALSE),
+           answer("el modelo no restringido deja automáticamente de ser válido.", correct = FALSE),
+           answer("la suma de cuadrados residual del modelo restringido es cero.", correct = FALSE)
+  ),
+  caption = ""
+)
+```
+
+### Ejercicio 4: Estadístico F en el Contraste General
+
+*El contraste general entre modelos restringidos y no restringidos se basa en un estadístico F de Snedecor construido a partir de las sumas de cuadrados residuales de ambos modelos. Este estadístico permite analizar si las restricciones impuestas provocan una pérdida significativa de ajuste.*
+
+```{r ejer-4}
+quiz(
+  question("El estadístico F del contraste general toma valores elevados cuando:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("las restricciones impuestas empeoran considerablemente el ajuste del modelo.", correct = TRUE),
+           answer("el modelo restringido y el no restringido tienen exactamente la misma SCR.", correct = FALSE),
+           answer("la hipótesis nula siempre es verdadera.", correct = FALSE),
+           answer("el número de observaciones coincide con el número de parámetros.", correct = FALSE)
+  ),
+  #
+  question("En el contraste general, los grados de libertad del estadístico F dependen de:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("el número de restricciones y el número de observaciones menos el número de parámetros estimados.", correct = TRUE),
+           answer("únicamente del número de variables explicativas.", correct = FALSE),
+           answer("la media de la variable dependiente.", correct = FALSE),
+           answer("solo del tamaño muestral.", correct = FALSE)
+  ),
+  #
+  question("Si el valor observado del estadístico F pertenece a la región de rechazo:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("se rechaza la hipótesis nula y las restricciones no son compatibles con los datos.", correct = TRUE),
+           answer("el modelo restringido debe aceptarse obligatoriamente.", correct = FALSE),
+           answer("los residuos del modelo son iguales a cero.", correct = FALSE),
+           answer("la perturbación deja de seguir una distribución normal.", correct = FALSE)
+  ),
+  #
+  question("Cuando el modelo restringido y el no restringido presentan valores similares de SCR:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("el estadístico F tenderá a tomar valores pequeños.", correct = TRUE),
+           answer("el estadístico F será necesariamente negativo.", correct = FALSE),
+           answer("la hipótesis nula debe rechazarse automáticamente.", correct = FALSE),
+           answer("el número de restricciones deja de influir en el contraste.", correct = FALSE)
+  ),
+  caption = ""
+)
+```
+
+
+### Ejercicio 5: Interpretación del Contraste General
+
+*El contraste general sobre restricciones lineales permite evaluar si un conjunto de restricciones sobre los parámetros de un modelo econométrico es compatible con la información muestral disponible. Para ello se compara un modelo restringido frente a otro no restringido mediante un estadístico F.*
+
+```{r ejer-5}
+quiz(
+  question("El contraste general sobre restricciones lineales se utiliza principalmente para:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("analizar conjuntamente varias restricciones sobre los parámetros del modelo.", correct = TRUE),
+           answer("determinar exclusivamente la significación individual de una variable.", correct = FALSE),
+           answer("comprobar si existe autocorrelación en las perturbaciones.", correct = FALSE),
+           answer("estimar directamente los parámetros del modelo restringido.", correct = FALSE)
+  ),
+  #
+  question("En relación con el modelo no restringido:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("representa el modelo más general al no imponer las restricciones de la hipótesis nula.", correct = TRUE),
+           answer("siempre tiene menor capacidad explicativa que el modelo restringido.", correct = FALSE),
+           answer("debe excluir necesariamente el término independiente.", correct = FALSE),
+           answer("solo puede estimarse si todas las variables son significativas.", correct = FALSE)
+  ),
+  #
+  question("Si las restricciones impuestas bajo la hipótesis nula son correctas:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("el uso del modelo restringido puede proporcionar estimaciones más eficientes.", correct = TRUE),
+           answer("el modelo no restringido deja de poder estimarse.", correct = FALSE),
+           answer("la suma de cuadrados residual del modelo restringido será cero.", correct = FALSE),
+           answer("el estadístico F tomará necesariamente valores negativos.", correct = FALSE)
+  ),
+  #
+  question("La decisión final en el contraste general depende de:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("comparar el valor observado del estadístico F con el valor crítico de la distribución F de Snedecor.", correct = TRUE),
+           answer("comparar directamente los coeficientes estimados del modelo restringido.", correct = FALSE),
+           answer("analizar únicamente el signo de los residuos.", correct = FALSE),
+           answer("calcular la media de las variables explicativas.", correct = FALSE)
+  ),
+  caption = ""
+)
+```
+
+
+## Parte 2: Pruebas con R
+
+*Para poder trabajar correctamente en los siguientes ejercicios, ha de asegurarse que están instalados los paquetes __carData__, __ggplot2__ y __Ecdat__.*
+
+*Para reiniciar la prueba pulse sobre __Star Over__.*
+
+*Os recomendamos que investiguéis aquellos comandos que no conozcáis usando la ayuda de **R**. Por ejemplo: help(abline).*
+
+### Ejercicio 6
+
+*En la base de datos __mtcars__ de R se recoge información sobre distintas características de 32 automóviles. Considere el modelo que explica el consumo de combustible, medido en millas por galón (__mpg__), a partir del peso del vehículo (__wt__), la potencia del motor (__hp__) y el número de cilindros (__cyl__).*
+
+*Calcule manualmente el estadístico de significación global del modelo:*
+
+\[
+F_{exp}=\frac{\frac{1}{k-1}SCE}{\frac{1}{n-k}SCR}
+\]
+
+*y compruebe que coincide con el valor proporcionado por `summary()` para el modelo estimado con todas las variables.*
+
+```{r ejer-6, exercise=TRUE, exercise.lines = 14}
+data(mtcars)
+
+# Estimación del modelo
+modelo = lm(mpg ~ wt + hp + cyl, data = mtcars)
+
+# Número de observaciones
+n = 
+
+# Número de parámetros estimados, incluyendo el término independiente
+k = 
+
+# Suma de cuadrados residual
+SCR = 
+
+# Suma de cuadrados total
+SCT = 
+
+# Suma de cuadrados explicada
+SCE = 
+
+# Estadístico F calculado manualmente
+F_exp = 
+F_exp
+
+# Estadístico F proporcionado por summary()
+F_summary = 
+F_summary
+
+```
+
+```{r ejer-6-hint}
+data(mtcars)
+
+# Estimación del modelo
+modelo = lm(mpg ~ wt + hp + cyl, data = mtcars)
+
+# Número de observaciones
+n = nobs(modelo)
+
+# Número de parámetros estimados, incluyendo el término independiente
+k = length(coef(modelo))
+
+# Suma de cuadrados residual
+SCR = sum(resid(modelo)^2)
+
+# Suma de cuadrados total
+SCT = sum((mtcars$mpg - mean(mtcars$mpg))^2)
+
+# Suma de cuadrados explicada
+SCE = SCT - SCR
+
+# Estadístico F calculado manualmente
+F_exp = (SCE / (k - 1)) / (SCR / (n - k))
+F_exp
+
+# Estadístico F proporcionado por summary()
+F_summary = summary(modelo)$fstatistic[1]
+F_summary
+
+# Comprobación
+round(F_exp, 4) == round(F_summary, 4)
+```
+
+```{r ejer-6-quiz} 
+quiz(
+  question("La cantidad SCR se obtiene mediante:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("la suma de los cuadrados de los residuos del modelo.", correct = TRUE),
+           answer("la suma de los valores ajustados del modelo.", correct = FALSE),
+           answer("la suma de las variables explicativas.", correct = FALSE),
+           answer("la diferencia entre n y k.", correct = FALSE)
+  ),
+  #
+  question("En la fórmula del estadístico F, el término k representa:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("el número de parámetros estimados, incluyendo el término independiente.", correct = TRUE),
+           answer("el número de observaciones de la muestra.", correct = FALSE),
+           answer("el número de restricciones impuestas.", correct = FALSE),
+           answer("el valor del coeficiente de determinación.", correct = FALSE)
+  ),
+  #
+  question("El comando summary(modelo)$fstatistic[1] devuelve:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("el valor del estadístico F de significación global del modelo.", correct = TRUE),
+           answer("el p-valor de cada coeficiente individual.", correct = FALSE),
+           answer("la suma de cuadrados residual.", correct = FALSE),
+           answer("el número de observaciones del modelo.", correct = FALSE)
+  ),
+  #
+  question("Si el valor calculado manualmente de F_exp coincide con el de summary(modelo), entonces:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("se ha comprobado correctamente la fórmula del estadístico F de significación global.", correct = TRUE),
+           answer("todos los coeficientes individuales son necesariamente significativos.", correct = FALSE),
+           answer("el modelo restringido es siempre preferible.", correct = FALSE),
+           answer("la suma de cuadrados residual es igual a cero.", correct = FALSE)
+  ),
+  caption = ""
+)
+```
+
+### Ejercicio 7
+
+*Para el mismo conjunto de datos presentado en el ejercicio 6, compruebe ahora que el estadístico de significación global también puede calcularse a partir del coeficiente de determinación utilizando la expresión:*
+
+\[
+F_{exp}=\frac{n-k}{k-1}\frac{R^2}{1-R^2}
+\]
+
+```{r ejer-7, exercise=TRUE, exercise.lines = 10}
+data(mtcars)
+
+# Estimación del modelo
+modelo = lm(mpg ~ wt + hp + cyl, data = mtcars)
+
+# Coeficiente de determinación
+R2 = 
+R2
+
+# Estadístico F a partir de R²
+F_R2 = 
+F_R2
+
+# Estadístico F proporcionado por summary()
+F_summary = 
+F_summary
+```
+
+```{r ejer-7-hint}
+data(mtcars)
+
+# Estimación del modelo
+modelo = lm(mpg ~ wt + hp + cyl, data = mtcars)
+
+# Coeficiente de determinación
+R2 = summary(modelo)$r.squared
+R2
+
+# Estadístico F a partir de R²
+F_R2 = ((n - k) / (k - 1)) * (R2 / (1 - R2))
+F_R2
+
+# Estadístico F proporcionado por summary()
+F_summary = summary(modelo)$fstatistic[1]
+F_summary
+
+# Comparación redondeando a 4 decimales
+round(F_R2, 4) == round(F_summary, 4)
+```
+
+```{r ejer-7-quiz} 
+quiz(
+  question("El comando summary(modelo)$r.squared devuelve:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("el coeficiente de determinación del modelo.", correct = TRUE),
+           answer("la suma de cuadrados residual.", correct = FALSE),
+           answer("el estadístico F de contraste.", correct = FALSE),
+           answer("el número de restricciones del modelo.", correct = FALSE)
+  ),
+  #
+  question("La expresión F_exp=((n-k)/(k-1))*(R2/(1-R2)) permite:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("calcular el estadístico F de significación global a partir de R².", correct = TRUE),
+           answer("calcular el coeficiente de determinación a partir de los residuos.", correct = FALSE),
+           answer("obtener directamente los coeficientes estimados del modelo.", correct = FALSE),
+           answer("contrastar la significación individual de cada parámetro.", correct = FALSE)
+  ),
+  #
+  question("Si el valor calculado de F_exp coincide con el obtenido mediante summary(modelo):", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("se verifica la relación teórica existente entre el estadístico F y el coeficiente de determinación.", correct = TRUE),
+           answer("todos los residuos del modelo son iguales a cero.", correct = FALSE),
+           answer("el modelo restringido es equivalente al no restringido.", correct = FALSE),
+           answer("el coeficiente de determinación debe ser igual a uno.", correct = FALSE)
+  ),
+  caption = ""
+)
+```
+
+
+### Ejercicio 8
+
+*En los contrastes generales de hipótesis lineales se analiza si un conjunto de restricciones sobre los parámetros del modelo es compatible con la información muestral. En general, dichas restricciones pueden escribirse como:*
+
+\[
+H_0:R\beta=r
+\]
+
+*donde \(R\) es una matriz de coeficientes conocidos, \(\beta\) es el vector de parámetros del modelo y \(r\) es un vector de constantes.*
+
+*Para el mismo conjunto de datos presentado en el ejercicio 6, estime el modelo y contraste la siguiente hipótesis nula:*
+
+\[
+H_0:
+\begin{cases}
+\beta_{wt} + \beta_{hp} = 0 \\
+\beta_{cyl} = 0
+\end{cases}
+\]
+
+*frente a la alternativa de que al menos una de las restricciones no se cumple.*
+
+```{r ejer-8, exercise=TRUE, exercise.lines = 8}
+data(mtcars)
+
+modelo = 
+
+linearHypothesis(modelo, c("wt + hp = 0", "cyl = 0"))
+```
+
+```{r ejer-8-hint}
+data(mtcars)
+
+modelo = lm(mpg ~ wt + hp + cyl, data = mtcars)
+
+linearHypothesis(modelo, c("wt + hp = 0", "cyl = 0"))
+```
+
+
+```{r ejer-8-quiz} 
+quiz(
+  question("En el contraste planteado, el número de restricciones lineales es:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("2", correct = TRUE),
+           answer("1", correct = FALSE),
+           answer("3", correct = FALSE),
+           answer("4", correct = FALSE)
+  ),
+  #
+  question("La instrucción linearHypothesis(modelo, c(\"wt + hp = 0\", \"cyl = 0\")) permite:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("contrastar simultáneamente dos restricciones lineales sobre los parámetros del modelo.", correct = TRUE),
+           answer("estimar un modelo sin término independiente.", correct = FALSE),
+           answer("calcular únicamente los coeficientes MCO del modelo.", correct = FALSE),
+           answer("eliminar automáticamente las variables no significativas.", correct = FALSE)
+  ),
+  #
+  question("La hipótesis alternativa del contraste establece que:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("al menos una de las restricciones impuestas no se cumple.", correct = TRUE),
+           answer("todas las variables explicativas son iguales a cero.", correct = FALSE),
+           answer("el término independiente es distinto de cero.", correct = FALSE),
+           answer("los residuos del modelo son necesariamente normales.", correct = FALSE)
+  ),
+  #
+  question("Si el p-valor del contraste es menor que 0.05:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("se rechaza la hipótesis nula y se concluye que las restricciones no son compatibles con los datos.", correct = TRUE),
+           answer("no se rechaza la hipótesis nula y se imponen las restricciones como ciertas.", correct = FALSE),
+           answer("el modelo queda automáticamente estimado por mínimos cuadrados restringidos.", correct = FALSE),
+           answer("la variable dependiente debe eliminarse del modelo.", correct = FALSE)
+  ),
+  caption = ""
+)
+```
+
+
+### Ejercicio 9
+
+*Para el mismo conjunto de datos presentado en el ejercicio 6, considere como modelo no restringido aquel que explica el consumo de combustible a partir del peso, la potencia y el número de cilindros. Como modelo restringido, considere aquel en el que se impone que los coeficientes asociados a la potencia y al número de cilindros son simultáneamente iguales a cero.*
+
+*Escriba el código que permita estimar ambos modelos y realizar el contraste general entre el modelo restringido y el modelo no restringido. Interprete el resultado del contraste.*
+
+```{r ejer-9, exercise=TRUE, exercise.lines = 8}
+data(mtcars)
+# Modelo no restringido
+modelo_nr = 
+
+# Modelo restringido
+modelo_r  = 
+
+# Comparación entre modelo restringido y modelo no restringido
+anova(modelo_r, modelo_nr)
+
+```
+
+```{r ejer-9-hint}
+data(mtcars)
+
+# Modelo no restringido
+modelo_nr = lm(mpg ~ wt + hp + cyl, data = mtcars)
+
+# Modelo restringido
+modelo_r = lm(mpg ~ wt, data = mtcars)
+
+# Comparación entre modelo restringido y modelo no restringido
+anova(modelo_r, modelo_nr)
+
+# Interpretación:
+# La hipótesis nula establece que los coeficientes de hp y cyl son simultáneamente iguales a cero.
+# Es decir:
+# H0: beta_hp = beta_cyl = 0
+# H1: al menos uno de estos coeficientes es distinto de cero.
+#
+# Si el p-valor del contraste F es menor que 0.05, se rechaza la hipótesis nula.
+# En ese caso, las variables hp y cyl aportan información significativa de forma conjunta
+# para explicar mpg, una vez incluido el peso del vehículo.
+#
+# Si el p-valor es mayor que 0.05, no se rechaza la hipótesis nula.
+# En ese caso, no habría evidencia suficiente para afirmar que hp y cyl mejoran
+# significativamente el modelo respecto al modelo restringido.
+```
+
+```{r ejer-9-quiz} 
+quiz(
+  question("En el contraste realizado mediante anova(modelo_r, modelo_nr), la hipótesis nula establece que:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("los coeficientes asociados a hp y cyl son simultáneamente iguales a cero.", correct = TRUE),
+           answer("todos los coeficientes del modelo no restringido son iguales a cero.", correct = FALSE),
+           answer("el modelo restringido tiene mejor ajuste que el modelo no restringido.", correct = FALSE),
+           answer("las variables hp y cyl son independientes entre sí.", correct = FALSE)
+  ),
+  #
+  question("Teniendo en cuenta que el p-valor obtenido es 0.0017:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("se rechaza la hipótesis nula al 5% de significación.", correct = TRUE),
+           answer("no se puede rechazar la hipótesis nula al 5% de significación.", correct = FALSE),
+           answer("el modelo restringido y el no restringido son equivalentes.", correct = FALSE),
+           answer("las variables hp y cyl no aportan información al modelo.", correct = FALSE)
+  ),
+  #
+  question("A partir del resultado del contraste F:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("las variables hp y cyl aportan información significativa conjuntamente para explicar mpg.", correct = TRUE),
+           answer("las variables hp y cyl deben eliminarse obligatoriamente del modelo.", correct = FALSE),
+           answer("solo la variable wt es significativa.", correct = FALSE),
+           answer("el modelo restringido presenta mejor ajuste que el no restringido.", correct = FALSE)
+  ),
+  #
+  question("En la tabla ANOVA presentada, el valor F = 8.061:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("mide si la reducción de la suma de cuadrados residual al pasar al modelo no restringido es significativa.", correct = TRUE),
+           answer("representa el coeficiente de determinación del modelo.", correct = FALSE),
+           answer("indica el número de restricciones impuestas.", correct = FALSE),
+           answer("es el valor estimado del término independiente.", correct = FALSE)
+  ),
+  caption = ""
+)
+```
+
+### Ejercicio 10
+
+*En la estimación por mínimos cuadrados restringidos se incorporan restricciones lineales sobre los parámetros del modelo. En lugar de contrastar a posteriori si se cumple \(H_0:R\beta=r\), se toma dicha información como cierta y se estima el modelo sujeto a esas restricciones.*
+
+*El estimador restringido viene dado por:*
+
+\[
+\hat{\beta}_R=\hat{\beta}-(X'X)^{-1}R'[R(X'X)^{-1}R']^{-1}(R\hat{\beta}-r)
+\]
+
+*Para el mismo conjunto de datos presentado en el ejercicio 6 y considere el modelo:*
+
+\[
+mpg=\beta_1+\beta_2 wt+\beta_3 hp+\beta_4 cyl+u
+\]
+
+*Estime el modelo por mínimos cuadrados ordinarios y, posteriormente, obtenga el estimador restringido imponiendo:*
+
+\[
+H_0:
+\begin{cases}
+\beta_{wt}+\beta_{hp}=0 \\
+\beta_{cyl}=0
+\end{cases}
+\]
+
+```{r ejer-10, exercise=TRUE, exercise.lines = 18}
+data(mtcars)
+
+# Modelo no restringido
+modelo = lm(mpg ~ wt + hp + cyl, data = mtcars)
+
+# Matriz X del modelo
+X = model.matrix(modelo)
+
+# Variable dependiente
+y = mtcars$mpg
+
+# Estimador MCO no restringido
+beta_hat = coef(modelo)
+
+# Matriz de restricciones R
+# Orden de los coeficientes: (Intercept), wt, hp, cyl
+R = matrix(c(0, 1, 1, 0,
+             0, 0, 0, 1),
+           nrow = 2,
+           byrow = TRUE)
+
+# Vector r
+r = matrix(c(0, 0), nrow = 2)
+
+# Estimador restringido
+beta_R = beta_hat - solve(t(X) %*% X) %*% t(R) %*%
+  solve(R %*% solve(t(X) %*% X) %*% t(R)) %*%
+  (R %*% beta_hat - r)
+
+beta_R
+```
+
+*Realmente, si imponemos la hipótesis nula, entonces tenemos \(\beta_{wt} = -\beta_{hp}\) y \(\beta_{cyl}=0\). Esto es equivalente a hacer el siguiente modelo:*
+
+\[
+mpg=\beta_1+\beta_2 wt - \beta_2 hp + u.
+\]
+
+*Esto en `R` se puede hacer con la instrucción `I(wt - hp)`. Realiza el modelo econométrico anterior imponiendo que \(\beta_{wt} = -\beta_{hp}\).*
+
+```{r ejer-10-bis, exercise=TRUE, exercise.lines = 4}
+data(mtcars)
+
+# Modelo restringido
+modelo_r = 
+```
+
+```{r ejer-10-bis-hint}
+data(mtcars)
+
+# Modelo restringido
+modelo_r = lm(mpg ~ I(wt - hp), data = mtcars)
+
+summary(modelo_r)
+
+# La restricción beta_hp = -beta_wt permite reescribir
+# el modelo utilizando la variable (wt - hp).
+#
+# Además, beta_cyl = 0 implica que cyl desaparece del modelo.
+#
+# Por tanto, el modelo restringido queda:
+# mpg = beta_1 + beta_2(wt - hp) + u
+```
+
+*¿Qué ha ocurrido? ¿Se trata de la misma solución?*
+
+```{r ejer-10-quiz} 
+quiz(
+  question("En este ejercicio, la matriz R sirve para:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("representar las restricciones lineales impuestas sobre los parámetros del modelo.", correct = TRUE),
+           answer("almacenar los residuos del modelo restringido.", correct = FALSE),
+           answer("calcular directamente la variable dependiente.", correct = FALSE),
+           answer("eliminar las observaciones atípicas de la muestra.", correct = FALSE)
+  ),
+  #
+  question("El vector r representa:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("los valores a los que se igualan las restricciones lineales.", correct = TRUE),
+           answer("los residuos del modelo no restringido.", correct = FALSE),
+           answer("los coeficientes estimados por mínimos cuadrados ordinarios.", correct = FALSE),
+           answer("las variables explicativas del modelo.", correct = FALSE)
+  ),
+  #
+question("La expresión I(wt - hp) en R permite:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("crear la combinación lineal derivada de las restricciones impuestas.", correct = TRUE),
+           answer("calcular automáticamente el estadístico F.", correct = FALSE),
+           answer("eliminar observaciones atípicas.", correct = FALSE),
+           answer("estimar un modelo sin restricciones.", correct = FALSE)
+  ),
+  #
+  question("El objeto beta_R contiene:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("los coeficientes estimados imponiendo las restricciones de la hipótesis nula.", correct = TRUE),
+           answer("los coeficientes del modelo no restringido.", correct = FALSE),
+           answer("los residuos al cuadrado del modelo.", correct = FALSE),
+           answer("el valor del estadístico F del contraste general.", correct = FALSE)
+  ),
+  caption = ""
+)
+```

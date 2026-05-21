@@ -1,0 +1,915 @@
+---
+title: "Modelos autoregresivos"
+output: learnr::tutorial
+runtime: shiny_prerendered
+description: "Alessio Gaggero, Román Salmerón Gómez, Tere García Muñoz"
+---
+
+```{r setup, include=FALSE}
+library(learnr)
+knitr::opts_chunk$set(echo = FALSE)
+```
+
+## Parte 1: pruebas tipo test
+
+*Sólo hay una opción correcta en cada una de las siguientes preguntas. Para reiniciar la prueba pulse sobre __Start Over__.*
+
+*Os recomendamos que investiguéis aquellos comandos que no conozcáis usando la ayuda de **R**. Por ejemplo: help(arima.sim).*
+
+### Ejercicio 1: definición y estacionariedad del proceso AR
+
+```{r ejer-1}
+quiz(
+  question("La expresión genérica de un proceso autoregresivo de orden $p$, $AR(p)$, es $Y_t = \\delta + \\phi_1 Y_{t-1} + \\phi_2 Y_{t-2} + \\cdots + \\phi_p Y_{t-p} + \\varepsilon_t$. Si el proceso es estacionario, la media del proceso es:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("$\\mu = \\delta / (1 - \\phi_1 - \\phi_2 - \\cdots - \\phi_p)$.", correct = TRUE),
+           answer("$\\mu = \\delta$ para cualquier orden $p$.", correct = FALSE),
+           answer("$\\mu = \\delta \\cdot (1 - \\phi_1 - \\cdots - \\phi_p)$.", correct = FALSE),
+           answer("$\\mu = 0$ siempre.", correct = FALSE)
+  ),
+  #
+  question("Un proceso $AR(p)$ es estacionario si y sólo si:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("Las raíces del polinomio característico $1 - \\phi_1 B - \\phi_2 B^2 - \\cdots - \\phi_p B^p$ son, en módulo, mayores que uno.", correct = TRUE),
+           answer("Los parámetros $\\phi_1, \\ldots, \\phi_p$ son todos menores que uno en valor absoluto.", correct = FALSE),
+           answer("Las raíces del polinomio característico son menores que uno en módulo.", correct = FALSE),
+           answer("La suma $\\phi_1 + \\phi_2 + \\cdots + \\phi_p$ es menor que uno en valor absoluto.", correct = FALSE)
+  ),
+  #
+  question("La varianza de un proceso $AR(1)$ estacionario, $Y_t = \\delta + \\phi Y_{t-1} + \\varepsilon_t$, es:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("$\\gamma_0 = \\sigma_{\\varepsilon}^{2} / (1 - \\phi^2)$.", correct = TRUE),
+           answer("$\\gamma_0 = (1 + \\phi^2) \\sigma_{\\varepsilon}^{2}$.", correct = FALSE),
+           answer("$\\gamma_0 = \\phi^2 \\sigma_{\\varepsilon}^{2}$.", correct = FALSE),
+           answer("$\\gamma_0 = \\sigma_{\\varepsilon}^{2} / (1 - \\phi)$.", correct = FALSE)
+  ),
+  #
+  question("Para que un proceso $AR(2)$, $Y_t = \\delta + \\phi_1 Y_{t-1} + \\phi_2 Y_{t-2} + \\varepsilon_t$, sea estacionario los parámetros deben verificar simultáneamente:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("$|\\phi_2| < 1$, $\\phi_1 + \\phi_2 < 1$ y $\\phi_2 - \\phi_1 < 1$ (región triangular).", correct = TRUE),
+           answer("$|\\phi_1| < 1$ y $|\\phi_2| < 1$.", correct = FALSE),
+           answer("$\\phi_1 \\cdot \\phi_2 < 1$ y $\\phi_1 + \\phi_2 > 0$.", correct = FALSE),
+           answer("$\\phi_1^2 + \\phi_2^2 < 1$.", correct = FALSE)
+  ),
+  caption = ""
+)
+```
+
+### Ejercicio 2: invertibilidad y funciones de autocorrelación
+
+```{r ejer-2}
+quiz(
+  question("Un proceso $AR(p)$:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("Es siempre invertible, independientemente de los valores de los parámetros $\\phi_1, \\ldots, \\phi_p$.", correct = TRUE),
+           answer("Es invertible sólo si las raíces del polinomio autoregresivo son mayores que uno en módulo.", correct = FALSE),
+           answer("No es nunca invertible, ya que sólo los procesos $MA$ pueden serlo.", correct = FALSE),
+           answer("Requiere las mismas condiciones de invertibilidad que un proceso $MA(p)$.", correct = FALSE)
+  ),
+  #
+  question("¿Qué significa que un proceso $AR(p)$ estacionario admita representación $MA(\\infty)$?", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("Que se puede escribir como una suma infinita convergente de ruidos blancos: $Y_t = \\mu + \\sum_{i=0}^{\\infty} \\psi_i \\varepsilon_{t-i}$.", correct = TRUE),
+           answer("Que la función de autocorrelación simple se anula a partir del retardo $p$.", correct = FALSE),
+           answer("Que el proceso es invertible.", correct = FALSE),
+           answer("Que se puede representar como un proceso $AR$ de orden inferior.", correct = FALSE)
+  ),
+  #
+  question("La función de autocorrelación simple (FAC) de un proceso $AR(1)$ estacionario con $\\phi > 0$:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("Decrece exponencialmente hacia cero de forma monótona ($\\rho_k = \\phi^k$).", correct = TRUE),
+           answer("Tiene un único coeficiente no nulo en el retardo 1.", correct = FALSE),
+           answer("Se anula para retardos superiores a 1.", correct = FALSE),
+           answer("Alterna de signo en cada retardo.", correct = FALSE)
+  ),
+  #
+  question("La función de autocorrelación parcial (FACP) de un proceso $AR(1)$ estacionario:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("Tiene un único coeficiente no nulo en el retardo 1, $\\rho_1^p = \\phi$, y vale cero para $k \\geq 2$.", correct = TRUE),
+           answer("Decrece exponencialmente hacia cero.", correct = FALSE),
+           answer("Tiene infinitos coeficientes distintos de cero.", correct = FALSE),
+           answer("Se anula a partir del retardo 2 sólo si $|\\phi| < 0.5$.", correct = FALSE)
+  ),
+  caption = ""
+)
+```
+
+### Ejercicio 3: identificación de modelos AR, MA y ARMA
+
+```{r ejer-3}
+quiz(
+  question("Indique cuál de las siguientes combinaciones de comportamiento de la FAC y FACP corresponde a un proceso $AR(p)$:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("La FAC decrece exponencialmente y/o con oscilaciones sinusoidales amortiguadas, y la FACP se anula para retardos superiores a $p$.", correct = TRUE),
+           answer("La FAC se anula para retardos superiores a $p$ y la FACP decrece exponencialmente.", correct = FALSE),
+           answer("Tanto la FAC como la FACP decrecen exponencialmente.", correct = FALSE),
+           answer("Tanto la FAC como la FACP se anulan a partir de cierto retardo.", correct = FALSE)
+  ),
+  #
+  question("Un proceso $ARMA(p,q)$ es estacionario si y sólo si:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("El módulo de cada una de las raíces del polinomio autoregresivo es superior a uno.", correct = TRUE),
+           answer("El módulo de cada una de las raíces del polinomio de medias móviles es superior a uno.", correct = FALSE),
+           answer("La suma de todos los coeficientes autoregresivos y de medias móviles es menor que uno en valor absoluto.", correct = FALSE),
+           answer("Las raíces del polinomio autoregresivo son menores que uno en módulo.", correct = FALSE)
+  ),
+  #
+  question("En un proceso $AR(2)$ estacionario, $Y_t = \\phi_1 Y_{t-1} + \\phi_2 Y_{t-2} + \\varepsilon_t$, el comportamiento de la FAC depende del discriminante $\\phi_1^2 + 4 \\phi_2$. Si dicho discriminante es **negativo**:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("Las raíces del polinomio AR son complejas conjugadas y la FAC presenta oscilaciones sinusoidales amortiguadas.", correct = TRUE),
+           answer("Las raíces son reales distintas y la FAC decrece monótonamente.", correct = FALSE),
+           answer("El proceso no es estacionario.", correct = FALSE),
+           answer("La FAC se anula a partir del retardo 2.", correct = FALSE)
+  ),
+  #
+  question("Si al analizar los correlogramas muestrales de una serie temporal se observa que la FACP muestral se corta tras el segundo retardo y la FAC muestral decrece, ¿qué modelo sería el más adecuado?", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("$AR(2)$.", correct = TRUE),
+           answer("$MA(2)$.", correct = FALSE),
+           answer("$ARMA(2,2)$.", correct = FALSE),
+           answer("$AR(1)$.", correct = FALSE)
+  ),
+  caption = ""
+)
+```
+
+### Ejercicio 4: interpretación de coeficientes AR
+
+```{r ejer-4}
+quiz(
+  question("En un proceso $AR(1)$ estacionario, $Y_t = \\delta + \\phi Y_{t-1} + \\varepsilon_t$, la autocorrelación de orden $k$ es $\\rho_k = \\phi^k$. ¿Qué se puede afirmar?", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("Si $\\phi > 0$, la FAC decrece monótonamente hacia cero; si $\\phi < 0$, alterna de signo en cada retardo.", correct = TRUE),
+           answer("El signo de $\\phi$ no tiene ninguna influencia en la FAC.", correct = FALSE),
+           answer("Si $\\phi > 0$, observaciones consecutivas están negativamente correlacionadas.", correct = FALSE),
+           answer("La FAC es siempre positiva.", correct = FALSE)
+  ),
+  #
+  question("Para un proceso $AR(1)$ con $\\phi = 0.8$, la autocorrelación de orden 1 vale:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("$\\rho_1 = 0.8$.", correct = TRUE),
+           answer("$\\rho_1 = 0.8 / (1 - 0.64) = 2.222$.", correct = FALSE),
+           answer("$\\rho_1 = 0.8 / (1 + 0.64) = 0.4878$.", correct = FALSE),
+           answer("$\\rho_1 = 0.64$.", correct = FALSE)
+  ),
+  #
+  question("En un proceso $AR(1)$ estacionario, $Y_t = \\delta + \\phi Y_{t-1} + \\varepsilon_t$, el valor máximo que puede alcanzar $|\\rho_1|$ es:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("$1$, alcanzado en el límite cuando $|\\phi| \\to 1$ (pero entonces el proceso deja de ser estacionario).", correct = TRUE),
+           answer("$0.5$, que se alcanza cuando $\\phi = \\pm 1$.", correct = FALSE),
+           answer("No tiene límite, puede ser cualquier valor.", correct = FALSE),
+           answer("$0.8$, cuando $\\phi = 0.8$.", correct = FALSE)
+  ),
+  #
+  question("Dado un proceso $AR(2)$ estacionario con $\\phi_2 < 0$, la FACP verifica que su segundo coeficiente parcial vale $\\rho_2^p = \\phi_2$. Esto implica que:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("La autocorrelación parcial de orden 2 es negativa y refleja una contribución autoregresiva inversa del retardo 2.", correct = TRUE),
+           answer("La autocorrelación parcial de orden 2 siempre coincide con $\\rho_2$.", correct = FALSE),
+           answer("$\\rho_2^p = 0$ obligatoriamente.", correct = FALSE),
+           answer("La covarianza de orden 2 es positiva.", correct = FALSE)
+  ),
+  caption = ""
+)
+```
+
+
+### Ejercicio 5: interpretación de la representación $MA(\infty)$
+
+```{r ejer-5}
+quiz(
+  question("Dado el proceso $AR(1)$ estacionario $(1 - 0.5 \\cdot B) \\, Y_t = \\varepsilon_t$, su representación $MA(\\infty)$ es:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("$Y_t = \\varepsilon_t + 0.5 \\varepsilon_{t-1} + 0.5^2 \\varepsilon_{t-2} + 0.5^3 \\varepsilon_{t-3} + \\cdots$, es decir, los coeficientes $\\psi_k = 0.5^k$ decrecen.", correct = TRUE),
+           answer("$Y_t = -0.5 \\varepsilon_{t-1} + \\varepsilon_t$, un MA(1) finito.", correct = FALSE),
+           answer("$Y_t = 0.5 \\varepsilon_{t-1} + \\varepsilon_t$.", correct = FALSE),
+           answer("No se puede obtener la representación $MA(\\infty)$ porque el proceso no es invertible.", correct = FALSE)
+  ),
+  #
+  question("Dado el proceso $AR(1)$ $(1 - 1.2 \\cdot B) \\, Y_t = \\varepsilon_t$, ¿es posible obtener su representación $MA(\\infty)$ convergente?", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("No, porque la raíz de $1 - 1.2 B = 0$ es $B = 1/1.2 \\approx 0.833$, cuyo módulo es menor que uno, y el proceso no es estacionario.", correct = TRUE),
+           answer("Sí, porque todo proceso $AR$ es estacionario.", correct = FALSE),
+           answer("Sí, porque $|1.2| > 1$.", correct = FALSE),
+           answer("No, porque el proceso no es invertible.", correct = FALSE)
+  ),
+  #
+  question("¿Qué ocurre con la influencia de los shocks pasados $\\varepsilon_{t-k}$ en la representación $MA(\\infty)$ de un proceso $AR(1)$ estacionario?", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("La influencia se disipa con el tiempo, ya que los coeficientes $\\psi_k = \\phi^k$ tienden a cero cuando $k$ aumenta.", correct = TRUE),
+           answer("La influencia es constante para todos los retardos.", correct = FALSE),
+           answer("La influencia aumenta con el retardo.", correct = FALSE),
+           answer("Sólo el shock actual $\\varepsilon_t$ tiene influencia.", correct = FALSE)
+  ),
+  #
+  question("Un proceso $AR(1)$ con $\\phi = -0.3$ es estacionario. Su primer coeficiente de autocorrelación parcial $\\rho_1^p$ vale:", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("$\\rho_1^p = \\rho_1 = \\phi = -0.3$.", correct = TRUE),
+           answer("$\\rho_1^p = -0.3 / (1 + 0.09) = -0.2752$.", correct = FALSE),
+           answer("$\\rho_1^p = 0$.", correct = FALSE),
+           answer("$\\rho_1^p = 0.3 / (1 - 0.09) = 0.3297$.", correct = FALSE)
+  ),
+  caption = ""
+)
+```
+
+
+### Ejercicio 6: identificación a partir de los correlogramas (FAC y FACP)
+
+*En las siguientes preguntas se presentan descripciones de correlogramas (FAC y FACP) que podrían observarse en la práctica. A partir de la tabla resumen de comportamientos teóricos, identifique el modelo más adecuado.*
+
+```{r ejer-6}
+quiz(
+  question("Se observa que la FAC muestral decrece exponencialmente hacia cero (sin alternar signo) y la FACP muestral tiene un único coeficiente significativo en el retardo 1, siendo prácticamente nula a partir del retardo 2. ¿Qué modelo es el más adecuado?", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("$AR(1)$ con $\\phi > 0$: la FAC decrece monótonamente (parte AR) y la FACP se corta tras el retardo 1.", correct = TRUE),
+           answer("$MA(1)$ con $\\theta > 0$: la FAC se corta tras el retardo 1.", correct = FALSE),
+           answer("$ARMA(1,1)$: ambas funciones decrecen.", correct = FALSE),
+           answer("$AR(2)$: la FACP se corta tras el retardo 2.", correct = FALSE)
+  ),
+  #
+  question("Se observa que la FAC muestral alterna de signo (positivo en retardo 1, negativo en retardo 2, positivo en retardo 3, ...) decreciendo en valor absoluto, y la FACP muestral se corta tras el retardo 1. ¿Qué modelo se debería considerar?", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("$AR(1)$ con $\\phi < 0$: la FAC alterna signos con decrecimiento exponencial y la FACP se corta tras el retardo 1.", correct = TRUE),
+           answer("$MA(1)$ con $\\theta < 0$: la FAC se corta tras el retardo 1.", correct = FALSE),
+           answer("$AR(2)$ con raíces complejas: la FAC oscila.", correct = FALSE),
+           answer("$ARMA(1,1)$: ambas funciones decrecen.", correct = FALSE)
+  ),
+  #
+  question("Se observa que la FAC muestral muestra oscilaciones sinusoidales amortiguadas (decrecientes) y la FACP muestral tiene dos coeficientes significativos (retardos 1 y 2), siendo prácticamente nula a partir del retardo 3. ¿Qué modelo se debería considerar?", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("$AR(2)$ con raíces complejas: la FAC presenta oscilaciones sinusoidales amortiguadas y la FACP se corta tras el retardo 2.", correct = TRUE),
+           answer("$MA(2)$: la FAC se corta tras el retardo 2.", correct = FALSE),
+           answer("$ARMA(1,1)$: ambas funciones decrecen.", correct = FALSE),
+           answer("$AR(1)$: la FAC decrece monótonamente.", correct = FALSE)
+  ),
+  #
+  question("Se observa que tanto la FAC muestral como la FACP muestral parecen decrecer de forma gradual sin cortarse claramente en ningún retardo. ¿Qué tipo de modelo se debería considerar?", allow_retry = TRUE, random_answer_order = TRUE,
+           answer("$ARMA(p,q)$: cuando ambas funciones decrecen sin cortarse, se trata de un modelo mixto.", correct = TRUE),
+           answer("$AR(p)$: la FAC decrece.", correct = FALSE),
+           answer("$MA(q)$: la FACP decrece.", correct = FALSE),
+           answer("No se puede identificar ningún modelo con estos correlogramas.", correct = FALSE)
+  ),
+  caption = ""
+)
+```
+
+### Ejercicio 7: análisis gráfico de la FAC
+
+*Se simula un proceso y se muestra su FAC. Identifique el modelo que ha podido generar la serie.*
+
+```{r ejer-7-setup}
+set.seed(123)
+serie_ar1 = arima.sim(model = list(ar = c(0.8)), n = 500)
+serie_ma1 = arima.sim(model = list(ma = c(0.7)), n = 500)
+serie_ar2 = arima.sim(model = list(ar = c(0.5, -0.3)), n = 500)
+```
+
+```{r ejer-7, exercise=TRUE, exercise.lines = 5, exercise.setup = "ejer-7-setup"}
+# Se ha simulado una serie temporal almacenada en 'serie_ar1'.
+# Represente la FAC y la FACP e identifique el modelo.
+acf(serie_ar1, main = "FAC de la serie")
+pacf(serie_ar1, main = "FACP de la serie")
+```
+
+```{r ejer-7-hint}
+# Se ha simulado una serie temporal almacenada en 'serie_ar1'.
+# Represente la FAC y la FACP e identifique el modelo.
+acf(serie_ar1, main = "FAC de la serie")
+pacf(serie_ar1, main = "FACP de la serie")
+
+# Observamos que la FAC decrece exponencialmente de forma monótona (todos positivos)
+# y la FACP se corta tras el retardo 1 (un solo coeficiente significativo).
+# Conclusión: se trata de un proceso AR(1) con phi > 0.
+# De hecho, la serie fue simulada como AR(1) con phi = 0.8.
+```
+
+### Ejercicio 8: análisis gráfico comparativo
+
+*Se simulan varias series temporales. Represente la FAC y la FACP de cada una e identifique a qué modelo corresponden.*
+
+```{r ejer-8-setup}
+set.seed(42)
+serie_A = arima.sim(model = list(ar = c(-0.7)), n = 500)
+serie_B = arima.sim(model = list(ar = c(0.6, -0.5)), n = 500)
+serie_C = arima.sim(model = list(ar = c(0.5), ma = c(0.4)), n = 500)
+```
+
+```{r ejer-8, exercise=TRUE, exercise.lines = 12, exercise.setup = "ejer-8-setup"}
+# Se han simulado tres series: serie_A, serie_B y serie_C.
+# Represente los correlogramas de cada una e identifique el modelo.
+par(mfrow = c(3, 2))
+acf(serie_A, main = "FAC - Serie A")
+pacf(serie_A, main = "FACP - Serie A")
+acf(serie_B, main = "FAC - Serie B")
+pacf(serie_B, main = "FACP - Serie B")
+acf(serie_C, main = "FAC - Serie C")
+pacf(serie_C, main = "FACP - Serie C")
+```
+
+```{r ejer-8-hint}
+par(mfrow = c(3, 2))
+acf(serie_A, main = "FAC - Serie A")
+pacf(serie_A, main = "FACP - Serie A")
+acf(serie_B, main = "FAC - Serie B")
+pacf(serie_B, main = "FACP - Serie B")
+acf(serie_C, main = "FAC - Serie C")
+pacf(serie_C, main = "FACP - Serie C")
+
+# Serie A: la FAC alterna signos decreciendo exponencialmente, la FACP se corta tras el retardo 1
+#   => AR(1) con phi < 0 (simulado con phi = -0.7)
+
+# Serie B: la FAC oscila con amortiguamiento sinusoidal (raíces complejas),
+#         la FACP se corta tras el retardo 2
+#   => AR(2) (simulado con phi_1 = 0.6, phi_2 = -0.5; discriminante 0.36 - 2 < 0)
+
+# Serie C: ambas funciones parecen decrecer sin cortarse claramente
+#   => ARMA(1,1) (simulado con phi = 0.5, theta = 0.4)
+```
+
+
+## Parte 2: ejercicios con cálculos
+
+*Para reiniciar la prueba pulse sobre __Start Over__.*
+
+### Ejercicio 9: proceso AR(1) -- I
+
+*Dado el proceso $Y_{t} = 2.5 + 0.6 \cdot Y_{t-1} + \varepsilon_{t}$, donde $\varepsilon_{t}$ es ruido blanco con $\sigma_{\varepsilon}^{2} = 1$, se pide:*
+
+*a) Comprobar si el proceso es estacionario.*
+
+*b) Calcular la media del proceso.*
+
+*c) Calcular la varianza y las covarianzas de orden 1, 2 y 3.*
+
+*d) Obtener la función de autocorrelación simple para $k = 1, 2, 3$.*
+
+*e) Calcular los tres primeros coeficientes de la FACP.*
+
+```{r ejer-9, exercise=TRUE, exercise.lines = 15}
+# Parámetros del proceso AR(1): Y_t = 2.5 + 0.6 * Y_{t-1} + eps_t
+delta = 2.5
+phi = 0.6
+sigma2 = 1
+
+```
+
+```{r ejer-9-hint}
+# Parámetros del proceso AR(1): Y_t = 2.5 + 0.6 * Y_{t-1} + eps_t
+delta = 2.5
+phi = 0.6
+sigma2 = 1
+
+# a) Estacionariedad: la raíz de 1 - phi*B = 0 es B = 1/phi
+B = 1 / phi
+abs(B)  # = 1.6667 > 1, el proceso es estacionario
+# Equivalentemente: |phi| = 0.6 < 1
+
+# b) Media: mu = delta / (1 - phi)
+mu = delta / (1 - phi)
+mu  # = 2.5 / 0.4 = 6.25
+
+# c) Varianza y covarianzas
+gamma0 = sigma2 / (1 - phi^2)
+gamma0  # = 1 / 0.64 = 1.5625
+
+# gamma_k = phi^k * gamma_0
+gamma1 = phi * gamma0
+gamma2 = phi^2 * gamma0
+gamma3 = phi^3 * gamma0
+gamma1  # = 0.6 * 1.5625 = 0.9375
+gamma2  # = 0.36 * 1.5625 = 0.5625
+gamma3  # = 0.216 * 1.5625 = 0.3375
+
+# d) FAC: rho_k = phi^k
+rho1 = phi
+rho2 = phi^2
+rho3 = phi^3
+rho1  # = 0.6
+rho2  # = 0.36
+rho3  # = 0.216
+
+# e) FACP
+rho1_p = phi      # = 0.6
+rho2_p = 0        # propiedad fundamental del AR(1)
+rho3_p = 0
+rho1_p
+rho2_p
+rho3_p
+# La FACP de un AR(1) es nula a partir del retardo 2.
+```
+
+### Ejercicio 10: proceso AR(1) -- II
+
+*Dado el proceso $Y_{t} = -1 - 0.5 \cdot Y_{t-1} + \varepsilon_{t}$, donde $\varepsilon_{t}$ es ruido blanco con $\sigma_{\varepsilon}^{2} = 0.5$, se pide:*
+
+*a) Comprobar si el proceso es estacionario.*
+
+*b) Calcular la media, la varianza y las covarianzas de orden 1 y 2.*
+
+*c) Obtener la función de autocorrelación simple para $k = 1, 2, 3$ y describir su patrón.*
+
+*d) Calcular los dos primeros coeficientes de la FACP.*
+
+*e) Escribir la representación $MA(\infty)$ del proceso centrado.*
+
+```{r ejer-10, exercise=TRUE, exercise.lines = 15}
+# Parámetros del proceso AR(1): Y_t = -1 - 0.5 * Y_{t-1} + eps_t
+delta = -1
+phi = -0.5
+sigma2 = 0.5
+
+```
+
+```{r ejer-10-hint}
+# Parámetros del proceso AR(1): Y_t = -1 - 0.5 * Y_{t-1} + eps_t
+delta = -1
+phi = -0.5
+sigma2 = 0.5
+
+# a) Estacionariedad: raíz de 1 - phi*B = 1 + 0.5*B = 0 => B = -2
+B = 1 / phi
+abs(B)  # = 2 > 1, el proceso es estacionario
+
+# b) Media, varianza y covarianzas
+mu = delta / (1 - phi)
+mu  # = -1 / 1.5 = -0.6667
+
+gamma0 = sigma2 / (1 - phi^2)
+gamma0  # = 0.5 / 0.75 = 0.6667
+
+gamma1 = phi * gamma0
+gamma1  # = -0.5 * 0.6667 = -0.3333
+
+gamma2 = phi^2 * gamma0
+gamma2  # = 0.25 * 0.6667 = 0.1667
+
+# c) FAC: rho_k = phi^k -> alterna de signo cuando phi < 0
+rho1 = phi        # = -0.5
+rho2 = phi^2      # = 0.25
+rho3 = phi^3      # = -0.125
+rho1
+rho2
+rho3
+# Patrón: signos alternantes (-, +, -, +, ...) con decrecimiento exponencial.
+
+# d) FACP
+rho1_p = phi      # = -0.5
+rho2_p = 0        # AR(1) -> FACP nula para k >= 2
+rho1_p
+rho2_p
+
+# e) Representación MA(infinito): Y_tilde_t = sum_{i=0}^infty phi^i * eps_{t-i}
+# Los pesos psi_i = phi^i = (-0.5)^i decrecen alternando signo
+psi = phi^(0:5)
+psi  # psi_0 = 1, psi_1 = -0.5, psi_2 = 0.25, psi_3 = -0.125, psi_4 = 0.0625, psi_5 = -0.03125
+# Forma explícita: Y_t - mu = eps_t - 0.5*eps_{t-1} + 0.25*eps_{t-2} - 0.125*eps_{t-3} + ...
+```
+
+### Ejercicio 11: proceso AR(2) -- I
+
+*Dado el proceso $Y_{t} = 2.5 + 0.7 \cdot Y_{t-1} - 0.3 \cdot Y_{t-2} + \varepsilon_{t}$, donde $\varepsilon_{t}$ es ruido blanco con $\sigma_{\varepsilon}^{2} = 1$, se pide:*
+
+*a) Comprobar las condiciones de estacionariedad.*
+
+*b) Calcular la media del proceso.*
+
+*c) Calcular la varianza y las covarianzas de orden 1 y 2.*
+
+*d) Obtener la FAC para $k = 1, 2, 3$.*
+
+*e) Calcular los tres primeros coeficientes de la FACP.*
+
+```{r ejer-11, exercise=TRUE, exercise.lines = 20}
+# Parámetros del proceso AR(2): Y_t = 2.5 + 0.7*Y_{t-1} - 0.3*Y_{t-2} + eps_t
+delta = 2.5
+phi1 = 0.7
+phi2 = -0.3
+sigma2 = 1
+
+```
+
+```{r ejer-11-hint}
+# Parámetros del proceso AR(2): Y_t = 2.5 + 0.7*Y_{t-1} - 0.3*Y_{t-2} + eps_t
+delta = 2.5
+phi1 = 0.7
+phi2 = -0.3
+sigma2 = 1
+
+# a) Estacionariedad: tres condiciones equivalentes
+#    (i) Región triangular: |phi2|<1, phi1+phi2<1, phi2-phi1<1
+abs(phi2) < 1         # 0.3 < 1 -> TRUE
+phi1 + phi2 < 1       # 0.4 < 1 -> TRUE
+phi2 - phi1 < 1       # -1.0 < 1 -> TRUE
+#    => el proceso es estacionario
+
+#    (ii) Raíces del polinomio 1 - phi1*B - phi2*B^2 = 1 - 0.7*B + 0.3*B^2
+coefs_ar = c(1, -phi1, -phi2)
+raices = polyroot(coefs_ar)
+raices
+Mod(raices)  # ambos módulos = sqrt(1/0.3) = 1.826 > 1 -> estacionario
+#    Discriminante phi1^2 + 4*phi2 = 0.49 - 1.2 = -0.71 < 0 -> raíces complejas
+
+# b) Media
+mu = delta / (1 - phi1 - phi2)
+mu  # = 2.5 / 0.6 = 4.1667
+
+# c) Varianza y covarianzas (fórmula cerrada para AR(2))
+gamma0 = ((1 - phi2) / (1 + phi2)) * sigma2 / ((1 - phi2)^2 - phi1^2)
+gamma0  # = (1.3/0.7) * 1/(1.69 - 0.49) = 1.8571 * 0.8333 = 1.5476
+
+# d) FAC (ecuaciones de Yule-Walker)
+rho1 = phi1 / (1 - phi2)
+rho1  # = 0.7 / 1.3 = 0.5385
+
+rho2 = phi1 * rho1 + phi2
+rho2  # = 0.7 * 0.5385 + (-0.3) = 0.0769
+
+rho3 = phi1 * rho2 + phi2 * rho1
+rho3  # = 0.7 * 0.0769 - 0.3 * 0.5385 = -0.1077
+
+gamma1 = rho1 * gamma0
+gamma2 = rho2 * gamma0
+gamma1  # = 0.8333
+gamma2  # = 0.1190
+
+# e) FACP
+rho1_p = rho1
+rho1_p  # = 0.5385
+
+rho2_p = (rho2 - rho1^2) / (1 - rho1^2)
+rho2_p  # = (0.0769 - 0.2900) / (1 - 0.2900) = -0.3000
+# Propiedad: en un AR(2), rho_2^p = phi_2 = -0.3 (se verifica)
+
+rho3_p = 0  # AR(2) -> FACP nula para k >= 3
+rho3_p
+
+# Como las raíces son complejas, la FAC presenta oscilaciones sinusoidales amortiguadas.
+```
+
+### Ejercicio 12: proceso AR(2) -- II
+
+*Dado el proceso $Y_{t} = 1 - 1.42 \cdot Y_{t-1} - 0.5 \cdot Y_{t-2} + \varepsilon_{t}$, donde $\varepsilon_{t}$ es ruido blanco con $\sigma_{\varepsilon}^{2} = 0.5$, se pide:*
+
+*a) Comprobar las condiciones de estacionariedad.*
+
+*b) Calcular la media del proceso.*
+
+*c) Calcular la varianza y las covarianzas de orden 1 y 2.*
+
+*d) Obtener la FAC para $k = 1, 2, 3$ y describir su patrón.*
+
+*e) Calcular los dos primeros coeficientes de la FACP.*
+
+```{r ejer-12, exercise=TRUE, exercise.lines = 20}
+# Parámetros del proceso AR(2): Y_t = 1 - 1.42*Y_{t-1} - 0.5*Y_{t-2} + eps_t
+delta = 1
+phi1 = -1.42
+phi2 = -0.5
+sigma2 = 0.5
+
+```
+
+```{r ejer-12-hint}
+# Parámetros del proceso AR(2): Y_t = 1 - 1.42*Y_{t-1} - 0.5*Y_{t-2} + eps_t
+delta = 1
+phi1 = -1.42
+phi2 = -0.5
+sigma2 = 0.5
+
+# a) Estacionariedad
+abs(phi2) < 1         # 0.5 < 1 -> TRUE
+phi1 + phi2 < 1       # -1.92 < 1 -> TRUE
+phi2 - phi1 < 1       # 0.92 < 1 -> TRUE
+# => el proceso es estacionario
+
+coefs_ar = c(1, -phi1, -phi2)  # 1 + 1.42*B + 0.5*B^2
+raices = polyroot(coefs_ar)
+raices       # raíces reales aproximadamente -1.292 y -1.548
+Mod(raices)  # ambos módulos > 1, estacionario
+# Discriminante phi1^2 + 4*phi2 = 2.0164 - 2 = 0.0164 > 0 -> raíces reales
+
+# b) Media
+mu = delta / (1 - phi1 - phi2)
+mu  # = 1 / (1 + 1.42 + 0.5) = 1 / 2.92 = 0.3425
+
+# c) Varianza y covarianzas
+gamma0 = ((1 - phi2) / (1 + phi2)) * sigma2 / ((1 - phi2)^2 - phi1^2)
+gamma0  # = (1.5/0.5) * 0.5/(2.25 - 2.0164) = 3 * 2.1404 = 6.4213
+        # (el libro reporta gamma_0 = 6.439, con leve diferencia por redondeos)
+
+# d) FAC
+rho1 = phi1 / (1 - phi2)
+rho1  # = -1.42 / 1.5 = -0.9467
+
+rho2 = phi1 * rho1 + phi2
+rho2  # = (-1.42) * (-0.9467) + (-0.5) = 1.3443 - 0.5 = 0.8443
+
+rho3 = phi1 * rho2 + phi2 * rho1
+rho3  # = (-1.42) * 0.8443 + (-0.5) * (-0.9467) = -0.7256
+
+gamma1 = rho1 * gamma0
+gamma2 = rho2 * gamma0
+gamma1  # aprox -6.08
+gamma2  # aprox 5.42
+
+# Patrón de la FAC: ambas raíces reales negativas
+# => la FAC alterna signos y decrece de forma exponencial amortiguada
+# (signos: rho_1 < 0, rho_2 > 0, rho_3 < 0, ...)
+
+# e) FACP
+rho1_p = rho1
+rho1_p  # = -0.9467
+
+rho2_p = (rho2 - rho1^2) / (1 - rho1^2)
+rho2_p  # = (0.8443 - 0.8962) / (1 - 0.8962) = -0.0519 / 0.1038 = -0.500
+# Se verifica la propiedad: rho_2^p = phi_2 = -0.5
+
+# rho_k^p = 0 para k >= 3
+```
+
+### Ejercicio 13: proceso AR(3) -- I
+
+*Dado el proceso $Y_{t} = 0.5 + 0.5 \cdot Y_{t-1} + 0.3 \cdot Y_{t-2} - 0.1 \cdot Y_{t-3} + \varepsilon_{t}$, donde $\varepsilon_{t}$ es ruido blanco con $\sigma_{\varepsilon}^{2} = 1$, se pide:*
+
+*a) Comprobar si el proceso es estacionario.*
+
+*b) Calcular la media del proceso.*
+
+*c) Resolver el sistema de Yule-Walker para obtener $\rho_1$, $\rho_2$ y $\rho_3$.*
+
+*d) Calcular la varianza del proceso.*
+
+*e) Calcular los tres primeros coeficientes de la FACP.*
+
+```{r ejer-13, exercise=TRUE, exercise.lines = 25}
+# Parámetros del proceso AR(3): Y_t = 0.5 + 0.5*Y_{t-1} + 0.3*Y_{t-2} - 0.1*Y_{t-3} + eps_t
+delta = 0.5
+phi1 = 0.5
+phi2 = 0.3
+phi3 = -0.1
+sigma2 = 1
+
+```
+
+```{r ejer-13-hint}
+# Parámetros del proceso AR(3): Y_t = 0.5 + 0.5*Y_{t-1} + 0.3*Y_{t-2} - 0.1*Y_{t-3} + eps_t
+delta = 0.5
+phi1 = 0.5
+phi2 = 0.3
+phi3 = -0.1
+sigma2 = 1
+
+# a) Estacionariedad: raíces del polinomio 1 - phi1*B - phi2*B^2 - phi3*B^3
+coefs_ar = c(1, -phi1, -phi2, -phi3)  # = (1, -0.5, -0.3, 0.1)
+raices = polyroot(coefs_ar)
+raices
+Mod(raices)  # los tres módulos son > 1 -> estacionario
+# (Las raíces exactas son -2, sqrt(5) y -sqrt(5))
+
+# b) Media
+mu = delta / (1 - phi1 - phi2 - phi3)
+mu  # = 0.5 / (1 - 0.5 - 0.3 + 0.1) = 0.5 / 0.3 = 1.6667
+
+# c) Yule-Walker: rho_k = phi1*rho_{k-1} + phi2*rho_{k-2} + phi3*rho_{k-3} (k >= 1)
+# Usando ρ_{-k} = ρ_k y ρ_0 = 1:
+#   rho_1 = phi1 + phi2*rho_1 + phi3*rho_2
+#   rho_2 = phi1*rho_1 + phi2 + phi3*rho_1
+#   rho_3 = phi1*rho_2 + phi2*rho_1 + phi3
+
+# Sistema reagrupado:
+#   (1 - phi2)*rho_1 - phi3*rho_2 = phi1
+#   -(phi1 + phi3)*rho_1 + rho_2  = phi2
+
+A = matrix(c(1 - phi2,      -phi3,
+             -(phi1+phi3),  1),
+           nrow = 2, byrow = TRUE)
+b = c(phi1, phi2)
+sol = solve(A, b)
+rho1 = sol[1]
+rho2 = sol[2]
+rho1  # = 0.6351
+rho2  # = 0.5541
+
+rho3 = phi1*rho2 + phi2*rho1 + phi3
+rho3  # = 0.3676
+
+# d) Varianza: gamma_0 = sigma2 / (1 - phi1*rho_1 - phi2*rho_2 - phi3*rho_3)
+gamma0 = sigma2 / (1 - phi1*rho1 - phi2*rho2 - phi3*rho3)
+gamma0  # ~ 1.8084
+
+# e) FACP
+rho1_p = rho1
+rho1_p  # = 0.6351
+
+rho2_p = (rho2 - rho1^2) / (1 - rho1^2)
+rho2_p  # = (0.5541 - 0.4034) / (1 - 0.4034) = 0.2527
+
+# Para AR(p): rho_p^p = phi_p
+rho3_p = phi3
+rho3_p  # = -0.1 (se anula para k >= 4)
+```
+
+### Ejercicio 14: proceso AR(3) -- II
+
+*Dado el proceso $Y_{t} = 0.4 \cdot Y_{t-1} + 0.3 \cdot Y_{t-2} - 0.2 \cdot Y_{t-3} + \varepsilon_{t}$, donde $\varepsilon_{t}$ es ruido blanco con $\sigma_{\varepsilon}^{2} = 1$, se pide:*
+
+*a) Comprobar si el proceso es estacionario.*
+
+*b) Calcular la media y la varianza del proceso.*
+
+*c) Calcular $\rho_1$, $\rho_2$ y $\rho_3$ vía Yule-Walker.*
+
+*d) Calcular los tres primeros coeficientes de la FACP.*
+
+```{r ejer-14, exercise=TRUE, exercise.lines = 25}
+# Parámetros del proceso AR(3): Y_t = 0.4*Y_{t-1} + 0.3*Y_{t-2} - 0.2*Y_{t-3} + eps_t
+phi1 = 0.4
+phi2 = 0.3
+phi3 = -0.2
+sigma2 = 1
+
+```
+
+```{r ejer-14-hint}
+# Parámetros del proceso AR(3): Y_t = 0.4*Y_{t-1} + 0.3*Y_{t-2} - 0.2*Y_{t-3} + eps_t
+phi1 = 0.4
+phi2 = 0.3
+phi3 = -0.2
+sigma2 = 1
+
+# a) Estacionariedad
+coefs_ar = c(1, -phi1, -phi2, -phi3)  # = (1, -0.4, -0.3, 0.2)
+raices = polyroot(coefs_ar)
+raices
+Mod(raices)  # comprobar que los tres módulos son > 1 -> estacionario
+
+# b) Media (delta = 0)
+mu = 0 / (1 - phi1 - phi2 - phi3)
+mu  # = 0
+
+# c) Yule-Walker en forma matricial
+A = matrix(c(1 - phi2,      -phi3,
+             -(phi1+phi3),  1),
+           nrow = 2, byrow = TRUE)
+b = c(phi1, phi2)
+sol = solve(A, b)
+rho1 = sol[1]
+rho2 = sol[2]
+rho1  # = 0.4595
+rho2  # = 0.3919
+
+rho3 = phi1*rho2 + phi2*rho1 + phi3
+rho3  # = 0.0946
+
+# Varianza
+gamma0 = sigma2 / (1 - phi1*rho1 - phi2*rho2 - phi3*rho3)
+gamma0  # ~ 1.3936
+
+# d) FACP
+rho1_p = rho1
+rho1_p  # = 0.4595
+
+rho2_p = (rho2 - rho1^2) / (1 - rho1^2)
+rho2_p  # = (0.3919 - 0.2111) / (1 - 0.2111) = 0.2292
+
+rho3_p = phi3
+rho3_p  # = -0.2 (propiedad: rho_p^p = phi_p para AR(p))
+
+# Para k >= 4: rho_k^p = 0
+```
+
+### Ejercicio 15: proceso AR(2) con raíz real doble
+
+*Dado el proceso $Y_{t} = 2.5 - 1.8 \cdot Y_{t-1} - 0.81 \cdot Y_{t-2} + \varepsilon_{t}$, donde $\varepsilon_{t}$ es ruido blanco con $\sigma_{\varepsilon}^{2} = 2$, se pide:*
+
+*a) Comprobar las condiciones de estacionariedad y analizar el discriminante del polinomio característico.*
+
+*b) Calcular la media del proceso.*
+
+*c) Calcular la varianza y los coeficientes $\rho_1$, $\rho_2$, $\rho_3$ de la FAC.*
+
+*d) Calcular los dos primeros coeficientes de la FACP.*
+
+```{r ejer-15, exercise=TRUE, exercise.lines = 25}
+# Parámetros del proceso AR(2): Y_t = 2.5 - 1.8*Y_{t-1} - 0.81*Y_{t-2} + eps_t
+delta = 2.5
+phi1 = -1.8
+phi2 = -0.81
+sigma2 = 2
+
+```
+
+```{r ejer-15-hint}
+# Parámetros del proceso AR(2): Y_t = 2.5 - 1.8*Y_{t-1} - 0.81*Y_{t-2} + eps_t
+delta = 2.5
+phi1 = -1.8
+phi2 = -0.81
+sigma2 = 2
+
+# a) Estacionariedad y discriminante
+abs(phi2) < 1         # 0.81 < 1 -> TRUE
+phi1 + phi2 < 1       # -2.61 < 1 -> TRUE
+phi2 - phi1 < 1       # 0.99 < 1 -> TRUE (al límite del triángulo)
+# => el proceso es estacionario
+
+# Discriminante: phi1^2 + 4*phi2 = 3.24 - 3.24 = 0 -> raíz real doble
+disc = phi1^2 + 4 * phi2
+disc
+
+# Polinomio: 1 + 1.8*B + 0.81*B^2 = (1 + 0.9*B)^2 -> raíz doble B = -1/0.9 ~ -1.111
+coefs_ar = c(1, -phi1, -phi2)
+raices = polyroot(coefs_ar)
+raices       # raíz real doble en torno a -1.111
+Mod(raices)  # ambos módulos ~ 1.111 > 1 -> estacionario
+
+# b) Media
+mu = delta / (1 - phi1 - phi2)
+mu  # = 2.5 / (1 + 1.8 + 0.81) = 2.5 / 3.61 = 0.6925
+
+# c) Varianza y FAC
+gamma0 = ((1 - phi2) / (1 + phi2)) * sigma2 / ((1 - phi2)^2 - phi1^2)
+gamma0  # = (1.81/0.19) * 2/(3.2761 - 3.24) = 9.526 * 55.402 ~ 527.78
+
+rho1 = phi1 / (1 - phi2)
+rho1  # = -1.8 / 1.81 = -0.9945
+
+rho2 = phi1 * rho1 + phi2
+rho2  # = (-1.8)*(-0.9945) + (-0.81) = 1.7901 - 0.81 = 0.9801
+
+rho3 = phi1 * rho2 + phi2 * rho1
+rho3  # = (-1.8)*0.9801 + (-0.81)*(-0.9945) = -0.9585
+
+# Patrón: raíces reales negativas iguales => la FAC alterna signos y decrece muy
+# lentamente (módulo cercano a 1), aproximándose al límite de la región estacionaria.
+
+# d) FACP
+rho1_p = rho1
+rho1_p  # = -0.9945
+
+rho2_p = (rho2 - rho1^2) / (1 - rho1^2)
+rho2_p  # ~ -0.81 (propiedad: rho_2^p = phi_2 para AR(2))
+
+# rho_k^p = 0 para k >= 3
+```
+
+### Ejercicio 16: representación $MA(\infty)$ de un proceso AR(2)
+
+*Considere el modelo $(1 - 0.6 \cdot B + 0.2 \cdot B^2) \cdot Y_{t} = \varepsilon_{t}$, donde $\varepsilon_{t}$ es ruido blanco con $\sigma_{\varepsilon}^{2} = 1$. Se pide:*
+
+*a) Comprobar las condiciones de estacionariedad.*
+
+*b) Calcular la media del proceso.*
+
+*c) Obtener los seis primeros coeficientes ($\psi_0, \ldots, \psi_5$) de la representación $MA(\infty)$ del proceso.*
+
+*d) Comprobar que la suma $\sum_{i=0}^{\infty} \psi_i^2$ converge calculando la varianza por dos vías: $\gamma_0 = \sigma^2 \sum \psi_i^2$ y la fórmula cerrada para AR(2).*
+
+```{r ejer-16, exercise=TRUE, exercise.lines = 25}
+# Proceso AR(2): (1 - 0.6*B + 0.2*B^2) * Y_t = eps_t
+# Equivalente a: Y_t = 0.6*Y_{t-1} - 0.2*Y_{t-2} + eps_t
+phi1 = 0.6
+phi2 = -0.2
+sigma2 = 1
+
+```
+
+```{r ejer-16-hint}
+# Proceso AR(2): (1 - 0.6*B + 0.2*B^2) * Y_t = eps_t
+# Equivalente a: Y_t = 0.6*Y_{t-1} - 0.2*Y_{t-2} + eps_t
+phi1 = 0.6
+phi2 = -0.2
+sigma2 = 1
+
+# a) Estacionariedad: triángulo
+abs(phi2) < 1         # 0.2 < 1 -> TRUE
+phi1 + phi2 < 1       # 0.4 < 1 -> TRUE
+phi2 - phi1 < 1       # -0.8 < 1 -> TRUE
+# Raíces del polinomio característico
+raices = polyroot(c(1, -phi1, -phi2))
+Mod(raices)  # ambos módulos > 1 -> estacionario
+# Discriminante = 0.36 - 0.8 = -0.44 < 0 -> raíces complejas (FAC oscilatoria amortiguada)
+
+# b) Media (delta = 0)
+mu = 0
+mu
+
+# c) Representación MA(infinito): Y_t = sum_{i>=0} psi_i * eps_{t-i}
+# Recursión psi_k = phi1*psi_{k-1} + phi2*psi_{k-2} con psi_0 = 1, psi_{-1} = 0
+N = 6
+psi = numeric(N)
+psi[1] = 1                       # psi_0
+psi[2] = phi1 * psi[1]           # psi_1 = phi1 = 0.6
+for (k in 3:N) {
+  psi[k] = phi1 * psi[k-1] + phi2 * psi[k-2]
+}
+psi
+# Resultado esperado (indices 0..5):
+# psi_0 = 1
+# psi_1 = 0.6
+# psi_2 = 0.6*0.6 - 0.2*1   = 0.16
+# psi_3 = 0.6*0.16 - 0.2*0.6 = -0.024
+# psi_4 = 0.6*(-0.024) - 0.2*0.16 = -0.0464
+# psi_5 = 0.6*(-0.0464) - 0.2*(-0.024) = -0.0230
+
+# d) Varianza por dos vías
+
+# (i) Aproximación truncada con los seis primeros psi_i
+gamma0_aprox = sigma2 * sum(psi^2)
+gamma0_aprox
+
+# (ii) Fórmula cerrada para AR(2)
+gamma0_exacta = ((1 - phi2) / (1 + phi2)) * sigma2 / ((1 - phi2)^2 - phi1^2)
+gamma0_exacta
+# Aprox: ~ 1.3889 con N=6 términos (la serie converge muy rápido por la rápida
+#        atenuación de los psi_i con raíces complejas de módulo ~2.236).
+# Exacta: (1.2/0.8) * 1/(1.44 - 0.36) = 1.5/1.08 = 1.3889
+
+# (iii) Aumentar N hasta convergencia
+N = 200
+psi = numeric(N)
+psi[1] = 1
+psi[2] = phi1
+for (k in 3:N) {
+  psi[k] = phi1 * psi[k-1] + phi2 * psi[k-2]
+}
+sigma2 * sum(psi^2)  # se aproxima a 1.3889
+gamma0_exacta        # = 1.3889
+# Confirmamos la equivalencia gamma_0 = sigma^2 * sum(psi_i^2)
+```

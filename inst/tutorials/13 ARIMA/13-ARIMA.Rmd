@@ -1,0 +1,278 @@
+---
+title: "Procesos autorregresivos y de medias móviles no estacionarios y estacionales"
+output: learnr::tutorial
+runtime: shiny_prerendered
+description: "Román Salmerón Gómez"
+---
+
+```{r setup, include=FALSE}
+library(learnr)
+knitr::opts_chunk$set(echo = FALSE)
+
+pib <- c(109.160,116.058,111.867,122.252,115.681,122.918,119.712,129.681,  # pongo los datos aquí para que estén disponibles en todos los chunks
+  122.090,129.886,126.659,139.414,130.146,139.348,135.818,148.730,
+  140.855,149.501,145.490,158.470,153.378,162.400,158.526,171.946,
+  166.204,176.003,171.385,185.936,178.035,189.241,183.483,198.529,
+  191.429,202.696,196.584,212.763,204.597,217.279,210.830,228.714,
+  220.699,235.441,227.156,247.270,239.893,254.684,245.818,267.579,
+  257.880,273.403,262.365,287.159,270.108,285.570,272.100,288.429,
+  261.272,274.441,262.355,280.966,260.239,275.120,263.756,281.798,
+  261.077,275.029,262.163,276.878,257.017,269.140,258.415,270.586,
+  252.292,267.046,257.751,272.092,252.492,268.276,261.440,276.261,
+  261.605)
+```
+
+## Parte 1: procesos ARIMA
+
+*Sólo hay una opción corrrecta en cada una de las siguientes preguntas. Para reiniciar la prueba pulse sobre __Star Over__.*
+
+*Os recomendamos que investiguéis aquellos comandos que no conozcáis usando la ayuda de **R**. Por ejemplo: help(lm).*
+
+### Ejercicio 1: ARIMA(p, d, q)
+
+*Un proceso autorregresivo y de medias móviles no estacionario de órdenes p, d y q responde a la siguiente expresión:
+$$\phi_{p}(B) \nabla^{d} \ln Y_{t} = \delta + \theta_{q}(B) \varepsilon_{t},$$
+donde $\phi_{p}(B) = 1 - \phi_{1} B - \cdots - \phi_{p} B^{p}$, $\theta_{q}(B) = 1 + \theta_{1} B + \cdots + \theta_{q} B^{q}$, $\delta$ es una contante y $\nabla^{d}$ indica que ha sido necesario diferenciar $d$ veces para obtener estacionariedad en media. Igualmente, $\ln Y_{t}$ indica que ha sido necesario inducir estacionariedad en varianza mediante la transformación logarítmica.*
+
+
+```{r ejer-1}
+quiz(
+  question("Indique la afirmación incorrecta:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("Un proceso autorregresivo y de medias móviles estacionario se puede transformar (siempre y de forma sencilla) en uno no estacionario.", correct = TRUE),
+           answer("Para poder realizar predicción mediante la metodología de Box-Jenkins es necesario que exista estabilidad.", correct = FALSE),
+           answer("Se dice que una serie es estable en media cuando no existe una tendencia creciente/decreciente a lo largo del tiempo.", correct = FALSE),
+           answer("Se dice que una serie es estable en varianza cuando la variablidad no cambia (ni aumenta ni disminuye) a lo largo del tiempo.", correct = FALSE)
+  ),
+  question("Un proceso ARIMA...", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("consiste en un proceso ARMA que ha sido transformado de forma adecuada.", correct = TRUE),
+           answer("es un proceso ARMA en el que se ha inducido estacionariedad en media transformando los datos mediante logaritmos.", correct = FALSE),
+           answer("es un proceso ARMA en el que se ha inducido estacionariedad en varianza transformando los datos mediante primeras diferencias.", correct = FALSE),
+           answer("es un proceso ARMA en el que se ha inducido estacionariedad en varianza transformando los datos mediante diferencias estacionales.", correct = FALSE)
+  ),
+  question("Una vez inducida estacionariedad en un proceso ARMA no estacionario:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("Todas las demas opciones son correctas (opción de COPILOT, así que toca elegir esta).", correct = TRUE),
+           answer("se realiza la identificación de los modelos exactamente igual que en el caso ARMA.", correct = FALSE),
+           answer("se sigue el mismo proceso de validación que en el caso ARMA.", correct = FALSE),
+           answer("se puede llegar a un proceso no estacionario por haber diferenciado más veces de las necesarias.", correct = FALSE)
+  ),
+  question("La estacionariedad en media:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("se puede inducir usando el comando 'diff'.", correct = TRUE),
+           answer("se puede inducir usando el comando 'log'.", correct = FALSE),
+           answer("se ha de inducir antes de inducir la estacionariedad en varianza.", correct = FALSE),
+           answer("Todas las demas opciones son correctas.", correct = FALSE)
+  ),
+  question("La estacionariedad en varianza:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("se puede inducir usando el comando 'log'.", correct = TRUE),
+           answer("se puede inducir usando el comando 'diff'.", correct = FALSE),
+           answer("se ha de inducir después de inducir la estacionariedad en varianza.", correct = FALSE),
+           answer("Todas las demas opciones son incorrectas.", correct = FALSE)
+  ),
+  caption = ""
+)
+```
+
+
+### Ejercicio 2: SARIMA(p, d, q)
+
+*Un proceso autorregresivo y de medias móviles multiplicativo de órdenes p, d, q, P, D y Q responde a la siguiente expresión:
+$$\phi_{p}(B) \Phi_{P}(B^{s})\nabla^{d} \nabla_{s}^{D} \ln Y_{t} = \delta + \theta_{q}(B) \theta_{Q} (B^{s})\varepsilon_{t},$$
+donde $\phi_{p}(B) = 1 - \phi_{1} B - \cdots - \phi_{p} B^{p}$, $\Phi_{p}(B^{s}) = 1 - \phi_{1} B^{s} - \cdots - \phi_{p} B^{Ps}$, $\theta_{q}(B) = 1 + \theta_{1} B + \cdots + \theta_{q} B^{q}$, $\Theta_{q}(B^{s}) = 1 + \theta_{1} B^{s} + \cdots + \theta_{q} B^{Qs}$, $\delta$ es una contante y $\nabla^{d}$ y $\nabla_{s}^{D}$ indican, respectivamente, que ha sido necesario diferenciar $d$ veces para obtener estacionariedad en media y $D$ veces para inducir estacionalidad. Igualmente, $\ln Y_{t}$ indica que ha sido necesario inducir estacionariedad en varianza mediante la transformación logarítmica.*
+
+
+```{r ejer-2}
+quiz(
+  question("La componente estacional:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("puede aparecer cuando la frecuencia de observación es inferior al año.", correct = TRUE),
+           answer("puede aparecer cuando la frecuencia de observación es anual.", correct = FALSE),
+           answer("se ha de tratar tomadno logaritmos.", correct = FALSE),
+           answer("se trata mediante primeras diferencias regulares, es decir, restando a una observación la anterior.", correct = FALSE)
+  ),
+  question("La identificación de la componente estacional:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("se realiza exactamente igual que cualquier otra pero observando los retardos correspondientes a la frecuencia de obserrvación y sus múltiplos.", correct = TRUE),
+           answer("se realiza exactamente igual que cualquier otra pero observando los retardos pares.", correct = FALSE),
+           answer("no tiene nada que ver con la dependencia del clima de los datos observados.", correct = FALSE),
+           answer("Ninguna de las anteriores es correcta.", correct = FALSE)
+  ),
+  question("Para calcular diferencias estacionales:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("usaría el comando 'diff' teniendo presente al argumento 'lag'.", correct = TRUE),
+           answer("usaría el comando 'diff' teniendo presente al argumento 'differences'.", correct = FALSE),
+           answer("usaría el comando 'acf' teniendo presente al argumento 'lag.max'.", correct = FALSE),
+           answer("Todas las anteriores son incorrectas.", correct = FALSE)
+  ),
+  question("Indique la expresión correcta:", allow_retry = TRUE, random_answer_order = TRUE, 
+           answer("Para determinar el mejor modelo se han de usar los criterios de selección de modelos existentes.", correct = TRUE),
+           answer("Un modelo ARIMA multiplicativo es mejor que un modelo ARIMA.", correct = FALSE),
+           answer("Un modelo ARMA es mejor que un modelo ARIMA.", correct = FALSE),
+           answer("Un modelo ARIMA es mejor que un modelo ARMA.", correct = FALSE)
+  ),
+  caption = ""
+)
+```
+
+## Parte 2: trabajamos con R
+
+*Para poder trabajar correctamente en los siguientes ejercicios, ha de asegurarse que están instalados los paquetes __forecast__, __lmtest__ y __astsa__.*
+
+*Para reiniciar la prueba pulse sobre __Star Over__.*
+
+*Os recomendamos que investiguéis aquellos comandos que no conozcáis usando la ayuda de **R**. Por ejemplo: help(abline).*
+
+### Ejercicio 3
+
+*A continuación se tienen los datos del PIB desde el timer trimestre de 1995 en Springfield: 109.160, 116.058, 111.867, 122.252, 115.681, 122.918, 119.712, 129.681, 122.090, 129.886, 126.659, 139.414, 130.146, 139.348, 135.818, 148.730, 140.855, 149.501, 145.490, 158.470, 153.378, 162.400, 158.526, 171.946, 166.204, 176.003, 171.385, 185.936, 178.035, 189.241, 183.483, 198.529, 191.429, 202.696, 196.584, 212.763, 204.597,2 17.279, 210.830, 228.714, 220.699, 235.441, 227.156, 247.270, 239.893, 254.684, 245.818, 267.579, 257.880, 273.403, 262.365, 287.159, 270.108, 285.570, 272.100, 288.429, 261.272, 274.441, 262.355, 280.966, 260.239, 275.120, 263.756, 281.798, 261.077, 275.029, 262.163, 276.878 ,257.017, 269.140, 258.415, 270.586, 252.292, 267.046, 257.751, 272.092, 252.492, 268.276, 261.440, 276.261, 261.605.*
+
+*Realice predicción para tres periodos futuros a partir del modelo identificado que considere más oportuno.*
+
+*Para ello, en primer lugar, identifique un modelo. Como sugerencia, represente los datos:*.
+
+```{r ejer-5, exercise=TRUE, exercise.lines = 20, exercise.eval=TRUE}
+pib <- c(109.160,116.058,111.867,122.252,115.681,122.918,119.712,129.681,  
+  122.090,129.886,126.659,139.414,130.146,139.348,135.818,148.730,
+  140.855,149.501,145.490,158.470,153.378,162.400,158.526,171.946,
+  166.204,176.003,171.385,185.936,178.035,189.241,183.483,198.529,
+  191.429,202.696,196.584,212.763,204.597,217.279,210.830,228.714,
+  220.699,235.441,227.156,247.270,239.893,254.684,245.818,267.579,
+  257.880,273.403,262.365,287.159,270.108,285.570,272.100,288.429,
+  261.272,274.441,262.355,280.966,260.239,275.120,263.756,281.798,
+  261.077,275.029,262.163,276.878,257.017,269.140,258.415,270.586,
+  252.292,267.046,257.751,272.092,252.492,268.276,261.440,276.261,
+  261.605)
+```
+
+```{r ejer-5-hint}
+pib <- c(109.160,116.058,111.867,122.252,115.681,122.918,119.712,129.681,  
+  122.090,129.886,126.659,139.414,130.146,139.348,135.818,148.730,
+  140.855,149.501,145.490,158.470,153.378,162.400,158.526,171.946,
+  166.204,176.003,171.385,185.936,178.035,189.241,183.483,198.529,
+  191.429,202.696,196.584,212.763,204.597,217.279,210.830,228.714,
+  220.699,235.441,227.156,247.270,239.893,254.684,245.818,267.579,
+  257.880,273.403,262.365,287.159,270.108,285.570,272.100,288.429,
+  261.272,274.441,262.355,280.966,260.239,275.120,263.756,281.798,
+  261.077,275.029,262.163,276.878,257.017,269.140,258.415,270.586,
+  252.292,267.046,257.751,272.092,252.492,268.276,261.440,276.261,
+  261.605)
+pib <- ts(pib, start = c(1995, 1), frequency = 4)
+plot(pib, main = "PIB (trimestral)", xlab = "Año (trimestre)", ylab = "PIB", col = "blue", lwd = 2)
+# parece (aunque a saber) que hay estacionariedad en media y varianza
+```
+
+*Puesto que no hay estacionariedad en varianza (la variabilidad aumenta claramente conforme pasa el tiempo), se calcula el logaritmo de la serie y se vuelve a representar:*
+
+```{r ejer-5-dos, exercise=TRUE, exercise.lines = 5}
+
+```
+
+```{r ejer-5-dos-hint}
+l_pib = log(pib)
+plot(l_pib, type="l", main = "Logaritmo del PIB", xlab = "Año (trimestre)", ylab = "log(PIB)", col = "blue", lwd = 2)
+```
+
+*Una vez que la variabilidad es estable a lo largo del tiempo, se observa que hay una tendencia creciente clara en la primera parte de la serie, luego no hay estacionariedad en media.*
+
+*Para inducir estacionariedad en media, se consideran primeras diferencias y se vuelve a representar la serie:*
+
+```{r ejer-5-tres, exercise=TRUE, exercise.lines = 5}
+
+```
+
+```{r ejer-5-tres-hint}
+l_pib = log(pib)
+dif_lPIB = diff(l_pib, differences=2)  # se considera que una diferencia no es suficiente
+plot(dif_lPIB, type="l", xlab = "Trimestre", ylab = "", main = "Primera diferencia del logaritmo del PIB", col = "blue", lwd = 2)
+```
+
+*Una vez obtenida una serie estacionaris, se calculan sus funciones de autoccorelación simple y parcial:*
+
+```{r ejer-5-bis, exercise=TRUE, exercise.lines = 5}
+
+```
+
+```{r ejer-5-bis-hint}
+l_pib = log(pib)
+dif_lPIB = diff(l_pib, differences=2)
+acf(dif_lPIB, lag.max = 20, xlab = "retardo", ylab = "FAC", main = "")   # ¿parece no haber estacionariedad?
+pacf(dif_lPIB, xlab = "retardo", ylab = "FACP", lag.max = 20, main = "")
+```
+
+*La función de autocorrelación simple indica que sigue habiendo algún problema. Puesto que los datos son trimestrales, podría haber estacionalidad. Por tal motivo se calculan primeras diferencias estacionales y se representa la serie resultante y las funciones de autocorrelación:*
+
+
+```{r ejer-5-cuatro, exercise=TRUE, exercise.lines = 5}
+
+```
+
+```{r ejer-5-cuatro-hint}
+l_pib = log(pib)
+dif_lPIB = diff(l_pib, differences=2)
+sdif_dif2_lPIB = diff(dif_lPIB, lag=4)
+plot(sdif_dif2_lPIB, type="l", xlab = "Trimestre", ylab = "", main = "Segunda diferencia del logaritmo del PIB", col = "blue", lwd = 2)
+acf(sdif_dif2_lPIB, lag.max = 20, xlab = "retardo", ylab = "FAC", main = "", col = "blue",  lwd = 2)   # ¿parece no haber estacionariedad?
+pacf(sdif_dif2_lPIB, xlab = "retardo", ylab = "FACP", lag.max = 20, main = "", col = "blue",  lwd = 2)
+```
+
+*La interpretación de las representaciones gráficas anteriores nos podría llevar a proponer los siguientes modelos: ARIMA(1,2,0)×(0,1,0)$_{4}$, ARIMA(0,2,1)×(0,1,0)$_{4}$ y ARIMA(1,2,1)×(0,1,0)$_{4}$.*
+
+*Obtenga la estimación del segundo modelo propuesto:*
+
+```{r ejer-5-tris, exercise=TRUE, exercise.lines = 5}
+library(forecast)
+```
+
+```{r ejer-5-tris-hint}
+library(forecast)
+l_pib = log(pib)
+model = Arima(l_pib, order=c(0,2,1), seasonal=list(order=c(0,1,0), period=4), include.mean=TRUE)
+model
+```
+
+*¿Es el modelo estimado válido?*
+
+
+```{r ejer-5-cuatris, exercise=TRUE, exercise.lines = 5}
+library(lmtest)
+```
+
+```{r ejer-5-cuatris-hint}
+library(lmtest)
+l_pib = log(pib)
+model = Arima(l_pib, order=c(0,2,1), seasonal=list(order=c(0,1,0), period=4), include.mean=TRUE)
+model                           # AIC = -469.15 
+Mod(polyroot(c(1, -0.8528)))    # raíces en módulo mayores que 1
+coeftest(model)                 # todos los coeficientes significativamente distintos de cero
+checkresiduals(model)           # residuos no tienen comportamiento de ruido blanco
+```
+
+*Si el modelo es válido, ¿predecimos?*
+
+```{r ejer-4-seis, exercise=TRUE, exercise.lines = 5}
+
+```
+
+```{r ejer-4-seis-hint}
+l_pib = log(pib)
+model = Arima(l_pib, order=c(0,2,1), seasonal=list(order=c(0,1,0), period=4), include.mean=TRUE)
+fcast <- forecast(model, h = 3, level=95)
+print(fcast)
+plot(fcast)
+```
+
+
+*¿Probarías con otro modelo?*
+
+```{r ejer-5-cinco, exercise=TRUE, exercise.lines = 5}
+
+```
+
+```{r ejer-5-cinco-hint}
+library(lmtest)
+l_pib = log(pib)
+
+model = Arima(l_pib, order=c(1,2,0), seasonal=list(order=c(0,1,0), period=4), include.mean=TRUE)
+model                           # AIC = -461.21 (es myor que el anterior, luego estamos ante un peor modelo)
+Mod(polyroot(c(1, 0.503)))      # raíces en módulo mayores que 1
+coeftest(model)                 # todos los coeficientes significativamente distintos de cero
+checkresiduals(model)           # residuos no tienen comportamiento de ruido blanco
+
+model = Arima(l_pib, order=c(1,2,1), seasonal=list(order=c(0,1,0), period=4), include.mean=TRUE)
+coeftest(model)                 # no todos los coeficientes significativamente distintos de cero (modelo no válido)
+```
